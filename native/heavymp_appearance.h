@@ -131,7 +131,7 @@ inline bool heavympValidAppearance(const HeavyMpAppearance& a) {
                  x.path.find("/data.sii") != std::string::npos) ||
                 x.path.find("/chassis/dolly") != std::string::npos)
                 dolly = true;
-    if (!heavympText(a.plate, 2048) || a.accessories.size() < (dolly ? 2u : 7u) || a.accessories.size() > 256)
+    if (!heavympText(a.plate, 2048) || a.accessories.size() < (dolly ? 2u : a.trailer ? 3u : 7u) || a.accessories.size() > 256)
         return false;
     unsigned paint = 0, cargo = 0;
     for (const auto& x : a.accessories) {
@@ -167,11 +167,11 @@ inline bool heavympValidAppearance(const HeavyMpAppearance& a) {
             }
         }
     }
-    if (dolly ? paint > 1 : paint != 1)
+    if (a.trailer ? paint > 1 : paint != 1)
         return false;
     const std::vector<const char*> tails =
         dolly       ? std::vector<const char*>{"/data.sii", "/chassis/"}
-        : a.trailer ? std::vector<const char*>{"/data.sii", "/chassis/", "/body/", "/paint_job/"}
+        : a.trailer ? std::vector<const char*>{} // freight job trailers have none of the owned trailer layout
                     : std::vector<const char*>{"/data.sii", "/chassis/",      "/cabin/",    "/interior/",
                                                "/engine/",  "/transmission/", "/paint_job/"};
     for (const char* tail : tails) {
