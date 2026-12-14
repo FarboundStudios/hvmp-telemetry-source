@@ -10,7 +10,13 @@ inline constexpr char savePath[] = "/def/initial_save/normal/game.sii";
 inline constexpr char xpPath[] = "/def/economy_data_xp.sii";
 inline constexpr unsigned startingLevel = 100;
 inline constexpr unsigned startingMoney = 1000000;
+// Visual Studio 2019 has no multiline flag and already matches ^ and $ at line
+// breaks; newer toolsets need the flag to do the same.
+#if defined(_MSC_VER) && _MSC_VER < 1930
+inline constexpr auto multiline = std::regex_constants::ECMAScript;
+#else
 inline constexpr auto multiline = std::regex_constants::ECMAScript | std::regex_constants::multiline;
+#endif
 
 inline bool validLines(const std::string& data) {
     size_t width = 0;

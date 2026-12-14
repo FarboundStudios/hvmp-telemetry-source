@@ -17,11 +17,11 @@ class HeavyMpPacketInbox {
         return type(p, "HIA1") || type(p, "HIV1") || type(p, "HMV1") || type(p, "HMV2") || type(p, "HMV3") ||
                type(p, "HMT1") || type(p, "HMT2") || type(p, "HMT3") || type(p, "HMCL") || type(p, "HNC1") ||
                type(p, "HME1") || type(p, "HML1") || type(p, "HMW1") || type(p, "HMS1") || type(p, "HMP1") ||
-               type(p, "HMX1") || type(p, "HMX2") || type(p, "HMX3");
+               type(p, "HMX1") || type(p, "HMX2") || type(p, "HMX3") || type(p, "HMK1");
     }
     static bool urgent(const unsigned char* p) {
         return type(p, "HIA1") || type(p, "HMCL") || type(p, "HNC1") || type(p, "HME1") || type(p, "HML1") ||
-               type(p, "HMD1") || type(p, "HMR1");
+               type(p, "HMD1") || type(p, "HMR1") || type(p, "HMK1");
     }
 
   public:

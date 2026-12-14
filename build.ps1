@@ -37,6 +37,7 @@ try {
     )
     Invoke-BuildTool 'cl.exe' (@('/nologo', '/O2', '/MT', '/c') + $minhookSources)
     Invoke-BuildTool 'ml64.exe' @('/nologo', '/c', '/Foheavymp-clock-abi.obj', "$native\heavymp_clock_abi.asm")
+    Invoke-BuildTool 'ml64.exe' @('/nologo', '/c', '/Foheavymp-register-guard.obj', "$native\heavymp_register_guard.asm")
 
     $sources = @(
         "$native\heavymp_telemetry.cpp",
@@ -44,7 +45,7 @@ try {
         "$native\heavymp_vehicles.cpp",
         "$native\heavymp_native.cpp"
     )
-    $hookObjects = @('buffer.obj', 'hook.obj', 'trampoline.obj', 'hde64.obj')
+    $hookObjects = @('buffer.obj', 'hook.obj', 'trampoline.obj', 'hde64.obj', 'heavymp-register-guard.obj')
     $libraries = @('ws2_32.lib', 'user32.lib', 'gdi32.lib', 'd3d11.lib', 'dxgi.lib', 'd3dcompiler.lib')
     $dllArguments = $commonFlags + @('/LD') + $sources + $hookObjects + @(
         'heavymp-clock-abi.obj', '/link'
@@ -59,7 +60,7 @@ try {
             'content_reader', 'hud_notification', 'dispatch_telemetry', 'collision_policy',
             'traffic_capture', 'traffic_lab_wire', 'traffic_lease', 'traffic_motion',
             'snapshot_pool', 'packet_inbox', 'performance_counter', 'work_budget',
-            'car_engine_state', 'siren_latch', 'vehicle_audio', 'zone_policy', 'player_projection'
+            'car_engine_state', 'siren_latch', 'vehicle_audio', 'zone_policy', 'player_projection', 'devtools', 'menu_visibility'
         )
         foreach ($name in $testNames) {
             $executable = "$name-test.exe"

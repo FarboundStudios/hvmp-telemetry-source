@@ -11,6 +11,7 @@ struct TrafficVisual {
     const char* failureStage = "create";
     HeavyMpTrafficSample sample;
     HeavyMpTrafficMotion motion;
+    TrafficCollider collider;
 };
 std::vector<TrafficVisual> trafficVisuals;
 std::vector<HeavyMpTrafficSample> trafficIncoming, trafficCaptured;
@@ -80,6 +81,7 @@ bool trafficSameModel(const HeavyMpTrafficSample& a, const HeavyMpTrafficSample&
 void trafficFree(TrafficVisual& v, Ptr current) {
     v.ready = false;
     if (v.world == current) {
+        trafficColliderDestroy(v.collider);
         if (v.physics) {
             call<void>(0x12de760, v.physics, static_cast<unsigned char>(0), static_cast<unsigned char>(0));
             method<void>(v.physics, 0, static_cast<unsigned>(1));
@@ -186,8 +188,12 @@ void trafficEmergencyStop() {
     trafficFault = true;
     trafficRole = 0;
     trafficCaptured.clear();
-    for (auto& v : trafficVisuals)
+    for (auto& v : trafficVisuals) {
         v.ready = false;
+        // A ghost replica must not leave an invisible solid body behind.
+        if (v.world == field<Ptr>(engine, 0x3714fb0))
+            trafficColliderDestroy(v.collider);
+    }
     // If another operation faulted, the independently guarded population setter
     // can still stop this client's native simulation before a host handoff.
     trafficSafeDensity(0);
@@ -313,6 +319,8 @@ void trafficTick(bool driving) {
             memcpy(reinterpret_cast<void*>(state + 16), &pose, 32);
             field<unsigned>(v.physics, 0x1c0) = sample.lights;
             method<void>(v.physics, 0x30);
+            if (sample.vehicleType != 255)
+                trafficColliderUpdate(v.collider, v.physics, v.definition, world);
         }
         trafficVisuals.erase(std::remove_if(trafficVisuals.begin(), trafficVisuals.end(),
                                             [](const auto& v) { return !v.physics; }),

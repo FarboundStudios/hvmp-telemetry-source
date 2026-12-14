@@ -20,6 +20,13 @@
 #pragma comment(lib, "bcrypt.lib")
 #pragma comment(lib, "shell32.lib")
 
+// heavymp_register_guard.asm
+extern "C" void* heavyMpVisibilityTarget;
+extern "C" void* heavyMpEnabledTarget;
+extern "C" void heavyMpVisibilityGuard();
+extern "C" void heavyMpEnabledGuard();
+extern "C" int heavyMpProbeRegisters(void* guard, std::uintptr_t control);
+
 namespace {
 using Ptr = std::uintptr_t;
 #include "heavymp_game_build.h"
@@ -37,6 +44,7 @@ unsigned get32(const std::vector<unsigned char>& b, unsigned at) {
     memcpy(&v, b.data() + at, 4);
     return v;
 }
+std::atomic<ULONGLONG> staffVehicleUntil{0};
 ULONGLONG get64(const std::vector<unsigned char>& b, unsigned at) {
     ULONGLONG v = 0;
     memcpy(&v, b.data() + at, 8);
@@ -233,7 +241,8 @@ bool arguments() {
     for (int i = 1; i < count; i++) {
         pure = pure || !_wcsicmp(args[i], L"-pure");
         workshop = workshop || !_wcsicmp(args[i], L"-noworkshop");
-        for (auto bad : {L"-force_mods", L"-homedir", L"-mount", L"-rpath", L"-edit", L"-preview"})
+        // -homedir is allowed: players may keep their ETS2 folder elsewhere.
+        for (auto bad : {L"-force_mods", L"-mount", L"-rpath", L"-edit", L"-preview"})
             if (!_wcsicmp(args[i], bad))
                 invalid = true;
     }
@@ -248,6 +257,12 @@ bool plainDirectory(const std::wstring& path) {
     const auto a = GetFileAttributesW(path.c_str());
     return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY) &&
            !(a & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+// The launcher may move the download cache to another drive behind a junction
+// that it validates itself; the objects inside must still be ordinary.
+bool directory(const std::wstring& path) {
+    const auto a = GetFileAttributesW(path.c_str());
+    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY);
 }
 std::string utf8(const std::wstring& path) {
     const int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, path.data(),
@@ -423,6 +438,8 @@ bool verifyProbes(Ptr e, const std::vector<unsigned char>& b) {
 }
 #include "heavymp_recovery_content.inl"
 #include "heavymp_hud.inl"
+#include "heavymp_menu_content.inl"
+#include "heavymp_menu_policy.inl"
 
 std::string readStarterFile(Ptr engine, const char* path) {
     ULONGLONG size = 0;
@@ -503,7 +520,7 @@ unsigned load(const std::vector<unsigned char>& b) {
     if (!codeMatches(e))
         return 106;
     const auto store = exchangeRoot + L"content", objects = store + L"\\objects";
-    if (get32(b, 112) && (!plainDirectory(store) || !plainDirectory(objects)))
+    if (get32(b, 112) && (!directory(store) || !plainDirectory(objects)))
         return 103;
     std::vector<std::string> paths;
     // Verify every object before any mount; hold read locks for the session.
@@ -546,8 +563,9 @@ unsigned load(const std::vector<unsigned char>& b) {
             logger(SCS_LOG_TYPE_message, m.c_str());
         }
     }
-    // Keep the recovery definitions above older server repair packs.
-    if (!mountNativeRecovery(e))
+    // Session-only menu and missing-vehicle recovery definitions, above older server
+    // repair packs. Do not admit a profile without them.
+    if (!mountNativeMenu(e))
         return 112;
     if (!verifyProbes(e, b))
         return 110;
@@ -560,6 +578,7 @@ unsigned load(const std::vector<unsigned char>& b) {
 
 unsigned heavymp_content_initialize(scs_log_t log) {
     logger = log;
+    logMenuPolicy(log);
     if (initialized)
         return 0;
     wchar_t appdata[32768]{};
@@ -618,6 +637,20 @@ unsigned heavymp_content_initialize(scs_log_t log) {
     return error ? 2 : 1;
 }
 
+void heavymp_content_early_attach() {
+    HANDLE thread = CreateThread(nullptr, 0, earlyMenuThread, nullptr, 0, nullptr);
+    if (thread)
+        CloseHandle(thread);
+}
+void heavymp_content_staff_access(bool allowed) {
+    staffVehicleUntil = allowed ? GetTickCount64() + 3000 : 0;
+}
+
+void heavymp_content_driving(float speed, bool driving) {
+    localDrivingSpeed.store(std::isfinite(speed) ? speed : 0);
+    localDrivingActive.store(driving);
+    localDrivingAt.store(GetTickCount64());
+}
 extern "C" __declspec(dllexport) BOOL HeavyMpNativeNotification(const wchar_t* text, unsigned official) {
     return enqueueNativeNotice(text, official != 0) ? TRUE : FALSE;
 }

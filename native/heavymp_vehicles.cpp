@@ -18,9 +18,11 @@
 #include "heavymp_packet_inbox.h"
 #include "heavymp_snapshot_pool.h"
 #include "heavymp_performance.h"
+#include "heavymp_devtools.h"
 #include "heavymp_vehicles.h"
 #include "heavymp_native.h"
 #include "heavymp_zone_policy.h"
+#include "heavymp_content.h"
 #include "common/scssdk_telemetry_truck_common_channels.h"
 #include "common/scssdk_telemetry_common_configs.h"
 #include "vendor/minhook/include/MinHook.h"
@@ -68,6 +70,9 @@ struct Peer {
     unsigned segment = 0;
     Pose previous, next;
     ULONGLONG at = 0;
+    // Interpolation timing only, in high-resolution milliseconds: GetTickCount64
+    // advances in ~16 ms steps, which made remote vehicles stall and jump.
+    double movedAt = 0, span = 50;
     HeavyMpNativePeer animation{};
 };
 std::vector<Peer> peers, trailerPeers;
@@ -282,6 +287,25 @@ double angleMix(double a, double b, double t) {
     double delta = std::remainder(b - a, 1.0);
     return a + delta * t;
 }
+double motionClock() {
+    return heavyMpPerfMs(heavyMpPerfClock());
+}
+// A sample that arrives slightly late continues the last movement instead of
+// stopping the vehicle; the overshoot is capped at a quarter of one interval.
+double motionBlend(const Peer& peer, double clock) {
+    return std::clamp((clock - peer.movedAt) / peer.span, 0.0, 1.25);
+}
+// Follow the real arrival rate of the client, which is not exactly 20 Hz.
+void motionArrived(Peer& peer, const Peer* old, double clock) {
+    peer.movedAt = clock;
+    if (!old)
+        return;
+    const double observed = clock - old->movedAt;
+    peer.span = observed >= 5 && observed <= 200
+                    ? old->span * .8 + std::clamp(observed, 16.0, 100.0) * .2
+                    : old->span;
+}
+HeavyMpDevTools devTools;
 void draw(IDXGISwapChain* chain) {
     const auto now = GetTickCount64();
     if (!camera.active || now - camera.at > 500 || peers.empty())
@@ -328,7 +352,7 @@ void draw(IDXGISwapChain* chain) {
     for (const auto& peer : peers) {
         if (now - peer.at > 1000)
             continue;
-        const double t = std::clamp(static_cast<double>(now - peer.at) / 50.0, 0.0, 1.0);
+        const double t = motionBlend(peer, motionClock());
         Pose pose{peer.previous.p * (1 - t) + peer.next.p * t,
                   {angleMix(peer.previous.r.x, peer.next.r.x, t),
                    angleMix(peer.previous.r.y, peer.next.r.y, t),
@@ -579,8 +603,18 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
                 heavymp_native_traffic_packet(data, static_cast<size_t>(bytes));
             continue;
         }
-        if (memcmp(data, "HME1", 4) == 0)
-            continue; // Legacy dealer access packet.
+        if (memcmp(data, "HME1", 4) == 0) {
+            unsigned version = 0, allowed = 0;
+            memcpy(&version, data + 4, 4);
+            memcpy(&allowed, data + 8, 4);
+            if (bytes == 16 && version == 1)
+                heavymp_content_staff_access(allowed == 1);
+            continue;
+        }
+        if (memcmp(data, "HMK1", 4) == 0) {
+            devTools.packet(data, static_cast<size_t>(bytes), now);
+            continue;
+        }
         if (memcmp(data, "HMX1", 4) == 0 || memcmp(data, "HMX2", 4) == 0 || memcmp(data, "HMX3", 4) == 0 ||
             memcmp(data, "HMP1", 4) == 0 || (bytes == 16 && memcmp(data, "HML1", 4) == 0)) {
             forwardUiPacket(data, static_cast<unsigned>(bytes));
@@ -739,8 +773,10 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
                                               [&](const Peer& p) { return p.id == t.id; });
                 if (old != trailerPeers.end())
                     t.snapshots = old->snapshots;
+                const double arrival = motionClock();
+                motionArrived(t, old != trailerPeers.end() ? &*old : nullptr, arrival);
                 if (old != trailerPeers.end() && dot(old->next.p - t.next.p, old->next.p - t.next.p) < 2500) {
-                    const double mix = std::clamp(static_cast<double>(now - old->at) / 50.0, 0.0, 1.0);
+                    const double mix = motionBlend(*old, arrival);
                     t.previous.p = old->previous.p * (1 - mix) + old->next.p * mix;
                     t.previous.r = {angleMix(old->previous.r.x, old->next.r.x, mix),
                                     angleMix(old->previous.r.y, old->next.r.y, mix),
@@ -854,8 +890,10 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
                     break;
             }
             auto old = std::find_if(peers.begin(), peers.end(), [&](const Peer& v) { return v.id == p.id; });
+            const double arrival = motionClock();
+            motionArrived(p, old != peers.end() ? &*old : nullptr, arrival);
             if (old != peers.end() && dot(old->next.p - p.next.p, old->next.p - p.next.p) < 2500) {
-                double t = std::clamp(static_cast<double>(now - old->at) / 50.0, 0.0, 1.0);
+                const double t = motionBlend(*old, arrival);
                 p.previous.p = old->previous.p * (1 - t) + old->next.p * t;
                 p.previous.r = {angleMix(old->previous.r.x, old->next.r.x, t),
                                 angleMix(old->previous.r.y, old->next.r.y, t),
@@ -875,7 +913,7 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
         for (const auto& peer : peers) {
             if (now - peer.at > 1000)
                 continue;
-            const double t = std::clamp(static_cast<double>(now - peer.at) / 50.0, 0.0, 1.0);
+            const double t = motionBlend(peer, motionClock());
             const auto p = peer.previous.p * (1 - t) + peer.next.p * t;
             auto a = peer.animation;
             a.id = peer.id;
@@ -913,7 +951,7 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
                     auto state = trailer->snapshots.acquire();
                     *state = trailer->animation;
                     state->id = trailer->id;
-                    const double blend = std::clamp(static_cast<double>(now - trailer->at) / 50.0, 0.0, 1.0);
+                    const double blend = motionBlend(*trailer, motionClock());
                     const auto point = trailer->previous.p * (1 - blend) + trailer->next.p * blend;
                     state->x = point.x;
                     state->y = point.y;
@@ -986,7 +1024,7 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
     }
     for (unsigned i = 0; i < count; ++i) {
         const auto& peer = peers[i];
-        const double blend = std::clamp(static_cast<double>(now - peer.at) / 50., 0., 1.);
+        const double blend = motionBlend(peer, motionClock());
         const auto point = peer.previous.p * (1 - blend) + peer.next.p * blend;
         const unsigned offset = header + i * 48;
         memcpy(overlay.data() + offset, peer.id.data(), 16);
@@ -995,6 +1033,8 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
         put(offset + 32, point.z);
     }
     ReleaseSRWLockExclusive(&lock);
+    if (const char* message = devTools.apply(now))
+        log(message);
     forwardUiPacket(overlay.data(), static_cast<unsigned>(overlay.size()));
     if (nativeMode)
         heavymp_native_frame(nativePeers.data(), static_cast<unsigned>(nativePeers.size()),
@@ -1011,6 +1051,8 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
 }
 void heavymp_vehicles_stop() {
     stopReceiver();
+    devTools.release();
+    heavymp_content_staff_access(false);
     if (nativeMode)
         heavymp_native_stop();
     enabled = false;

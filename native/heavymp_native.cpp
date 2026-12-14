@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <new>
+#include <utility>
 #include <vector>
 #include <intrin.h>
 #include "heavymp_native.h"
@@ -1380,8 +1382,22 @@ bool guardedTrailerDraw(Ptr physics, Ptr context) {
         return false;
     }
 }
+// Replica tractors have no shadow variant of the merged chassis geometry, so
+// ETS2 63baa0 draws nothing for it in sun-shadow passes. Hide it for this one
+// call to select the stock per-part path. The caller holds nativeLock.
+bool drawTractorParts(Ptr physics, Ptr context) {
+    const Ptr merged = field<Ptr>(physics, 0x1020);
+    field<Ptr>(physics, 0x1020) = 0;
+    __try {
+        return method<unsigned char>(physics, 0x300, context, static_cast<unsigned char>(0),
+                                     std::size_t{0}) != 0;
+    } __finally {
+        field<Ptr>(physics, 0x1020) = merged;
+    }
+}
 #include "heavymp_camera.inl"
 #include "heavymp_shadows.inl"
+#include "heavymp_traffic_collision.inl"
 #include "heavymp_traffic_runtime.inl"
 void drawTractors(Ptr actor, Ptr context) {
     if (!enabled || faulted)
@@ -1425,7 +1441,9 @@ void drawTractors(Ptr actor, Ptr context) {
                     log("[HeavyMP trailer] Native draw fault; trailer sync disabled, tractor drawing "
                         "preserved.");
                 }
-            } else
+            } else if ((mask & sunShadowPasses) && !(mask & ~sunShadowPasses))
+                accepted = drawTractorParts(t.physics, context);
+            else
                 accepted = method<unsigned char>(t.physics, 0x300, context, static_cast<unsigned char>(0),
                                                  std::size_t{0}) != 0;
             if (!t.drawCalls) {
@@ -1440,9 +1458,14 @@ void drawTractors(Ptr actor, Ptr context) {
             if (accepted)
                 ++t.drawAccepted;
             if (mask & sunShadowPasses) {
-                if (!t.sunShadowCalls)
-                    log("[HeavyMP shadow] Solar geometry pass submitted, including native bit 59; in-game "
-                        "confirmation required.");
+                if (!t.sunShadowCalls) {
+                    char message[200]{};
+                    sprintf_s(message,
+                              "[HeavyMP shadow] Solar geometry pass submitted for %s: pass=%llx accepted=%u; "
+                              "in-game confirmation required.",
+                              t.trailer ? "trailer" : "tractor", mask, accepted ? 1u : 0u);
+                    log(message);
+                }
                 ++t.sunShadowCalls;
             }
         }
@@ -1700,6 +1723,10 @@ bool heavymp_native_start(scs_log_t logFunction) {
                       field<Ptr>(engine, 0x2416be8 + 0x38) == engine + 0x12ec9a0 &&
                       field<Ptr>(engine, 0x1e5a2c8) == engine + 0xa315f0 &&
                       field<Ptr>(engine, 0x2417018 + 0x78) == engine + 0x12ee9f0;
+    trafficColliderFault = false;
+    trafficColliderReady = trafficApiReady && trafficColliderSignatures();
+    log(trafficColliderReady ? "[HeavyMP traffic] AI replica collision API verified."
+                             : "[HeavyMP traffic] AI replica collision API unavailable; replicas stay ghost.");
     enabled = true;
     log("[HeavyMP native] Development bridge enabled for validated ETS2 1.62.3.3 executable.");
     return true;
@@ -1809,6 +1836,7 @@ void heavymp_native_stop() {
         guardedTick(nullptr, 0, false);
     }
     trafficApiReady = false;
+    trafficColliderReady = false;
     trafficControlAt = 0;
     trafficCaptured.clear();
     trafficIncoming.clear();

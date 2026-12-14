@@ -132,6 +132,7 @@ std::string truckJson() {
 }
 
 void cleanup() {
+    heavymp_content_driving(0, false);
     heavymp_vehicles_stop();
     if (output != INVALID_SOCKET) {
         closesocket(output);
@@ -455,12 +456,16 @@ SCSAPI_VOID eventCallback(scs_event_t event, const void* info, scs_context_t) {
         heavymp_native_siren_frame(placement, speed, sessionActive && havePlacement && !paused);
         transmit();
     }
+    // Native input filtering uses the local SDK speed, never network state.
+    heavymp_content_driving(speed, sessionActive && havePlacement && !paused);
 }
 } // namespace
 
 BOOL WINAPI DllMain(HMODULE module, DWORD reason, LPVOID) {
-    if (reason == DLL_PROCESS_ATTACH)
+    if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(module);
+        heavymp_content_early_attach();
+    }
     return TRUE;
 }
 
@@ -551,7 +556,7 @@ SCSAPI_RESULT scs_telemetry_init(scs_u32_t version, const scs_telemetry_init_par
     heavymp_vehicles_prepare(api);
     if (api->common.log)
         api->common.log(SCS_LOG_TYPE_message,
-                        "[HeavyMP] Plugin loaded. Multiplayer requires launch from HeavyMP.");
+                        "[HeavyMP] Passive plugin loaded. Menus and multiplayer require launch from HeavyMP.");
     if (!startSessionRequests()) {
         if (api->common.log)
             api->common.log(SCS_LOG_TYPE_error,
