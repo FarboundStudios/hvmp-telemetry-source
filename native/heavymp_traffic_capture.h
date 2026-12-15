@@ -61,7 +61,7 @@ bool paintColor(Reader& reader, Address engine, Address manager, Address definit
         if (!load(reader, palette + 16, count))
             return false;
     }
-    if (!count || !load(reader, palette, vtable) || vtable != engine + 0x2252190 ||
+    if (!count || !load(reader, palette, vtable) || vtable != engine + 0x2254320 ||
         !load(reader, palette + 8, array) || !load(reader, palette + 24, capacity) || count > capacity ||
         capacity > 65536)
         return false;
@@ -84,8 +84,8 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
         return result;
     Address manager = 0, table = 0, vtable = 0;
     std::uint64_t count = 0, capacity = 0;
-    if (!load(reader, engine + 0x3715000, manager) || !load(reader, manager, vtable) ||
-        vtable != engine + 0x240b190 || !load(reader, manager + 0xf8, table) ||
+    if (!load(reader, engine + 0x37171b8, manager) || !load(reader, manager, vtable) ||
+        vtable != engine + 0x240d668 || !load(reader, manager + 0xf8, table) ||
         !load(reader, manager + 0x100, count) || !load(reader, manager + 0x108, capacity) ||
         count > capacity || capacity > 0xffffffffULL)
         return result;
@@ -101,11 +101,11 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
             ++result.rejected;
             continue;
         }
-        okay = value<Address>(raw.data(), 0) == engine + 0x2410ad8;
+        okay = value<Address>(raw.data(), 0) == engine + 0x2412ef8;
         physics = value<Address>(raw.data(), 0x210);
         definition = value<Address>(raw.data(), 0x410);
-        okay = okay && load(reader, physics, vtable) && vtable == engine + 0x2416be8 &&
-               load(reader, definition, vtable) && vtable == engine + 0x23513e0;
+        okay = okay && load(reader, physics, vtable) && vtable == engine + 0x2419158 &&
+               load(reader, definition, vtable) && vtable == engine + 0x2353788;
         okay = okay && load(reader, physics + 0x1c0, sample.lights) && sample.lights <= 0xffff;
         // Actor +0x28 is its navigation reference, offset from the rendered body.
         // The root model placement is the actual geometry transform written by
@@ -145,13 +145,13 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
             std::uint32_t length = 0, pathCapacity = 0;
             okay = load(reader, accessories + j * 8, accessory) && load(reader, accessory, vtable);
             HeavyMpAccessory part;
-            if (vtable == engine + 0x2321490)
+            if (vtable == engine + 0x2323830)
                 part.kind = 1;
-            else if (vtable == engine + 0x2328148)
+            else if (vtable == engine + 0x232a4f0)
                 part.kind = 3;
-            else if (vtable == engine + 0x23213c8)
+            else if (vtable == engine + 0x2323768)
                 part.kind = 5;
-            else if (vtable == engine + 0x2321dd8)
+            else if (vtable == engine + 0x2324178)
                 part.kind = 4;
             else {
                 okay = false;
@@ -188,10 +188,10 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
                 HeavyMpTrafficSample ts;
                 ts.nativeId = originalId * 4 + segment;
                 ts.vehicleType = 255;
-                bool good = load(reader, trailer, tvt) && tvt == engine + 0x2413818 &&
+                bool good = load(reader, trailer, tvt) && tvt == engine + 0x2415c38 &&
                             load(reader, trailer + 0xf8, tp) && load(reader, tp, tvt) &&
-                            tvt == engine + 0x2417018 && load(reader, trailer + 0x2f0, td) &&
-                            load(reader, td, tvt) && tvt == engine + 0x2351c98;
+                            tvt == engine + 0x2419588 && load(reader, trailer + 0x2f0, td) &&
+                            load(reader, td, tvt) && tvt == engine + 0x2354090;
                 Address physicalDef = 0;
                 good = good && load(reader, tp + 0x228, physicalDef) && physicalDef == td &&
                        load(reader, tp + 0x30, models) && load(reader, tp + 0x38, mc) && mc > 0 && mc <= 64 &&
@@ -217,9 +217,9 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
                     std::uint32_t length = 0, pathLimit = 0;
                     HeavyMpAccessory part;
                     good = load(reader, ap + j * 8, a) && load(reader, a, tvt);
-                    part.kind = tvt == engine + 0x2321490   ? 1
-                                : tvt == engine + 0x2328148 ? 3
-                                : tvt == engine + 0x2321dd8 ? 4
+                    part.kind = tvt == engine + 0x2323830   ? 1
+                                : tvt == engine + 0x232a4f0 ? 3
+                                : tvt == engine + 0x2324178 ? 4
                                                             : 0;
                     if (!part.kind) {
                         good = false;
@@ -262,7 +262,7 @@ HeavyMpTrafficCapture heavympCaptureTraffic(std::uint64_t engine, bool verifiedE
     }
     Address finalManager = 0, finalTable = 0;
     std::uint64_t finalCount = 0;
-    result.coherent = load(reader, engine + 0x3715000, finalManager) && finalManager == manager &&
+    result.coherent = load(reader, engine + 0x37171b8, finalManager) && finalManager == manager &&
                       load(reader, manager + 0xf8, finalTable) && finalTable == table &&
                       load(reader, manager + 0x100, finalCount) && finalCount == count;
     if (!result.coherent)

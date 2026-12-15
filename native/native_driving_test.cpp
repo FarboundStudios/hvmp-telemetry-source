@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
     memcpy(&count, exe.data() + pe + 6, 2);
     memcpy(&optional, exe.data() + pe + 20, 2);
     size_t offset = 0;
-    constexpr unsigned consumeRva = 0x1f93f0, consumeBytes = 0x70;
+    constexpr unsigned consumeRva = 0x1f9600, consumeBytes = 0x70;
     for (unsigned i = 0; i < count; ++i) {
         const auto p = pe + 24 + optional + 40 * i;
         unsigned rva = 0, size = 0, raw = 0;
@@ -77,7 +77,7 @@ int main(int argc, char** argv) {
     std::array<unsigned char, 0x130> action{};
     std::array<unsigned char, 0x200> expression{};
     const auto a = reinterpret_cast<Ptr>(action.data());
-    *reinterpret_cast<Ptr*>(action.data()) = menuEngine + 0x22453f0;
+    *reinterpret_cast<Ptr*>(action.data()) = menuEngine + 0x2247580;
     *reinterpret_cast<Ptr*>(action.data() + 0xf0) = reinterpret_cast<Ptr>(expression.data());
     *reinterpret_cast<float*>(action.data() + 0x40) = .5f;
     *reinterpret_cast<float*>(action.data() + 0x48) = 1.5f;
@@ -124,7 +124,7 @@ int main(int argc, char** argv) {
     *reinterpret_cast<Ptr*>(action.data()) = 0;
     press();
     assert(forwarded == 7);
-    *reinterpret_cast<Ptr*>(action.data()) = menuEngine + 0x22453f0;
+    *reinterpret_cast<Ptr*>(action.data()) = menuEngine + 0x2247580;
     *reinterpret_cast<ULONGLONG*>(action.data() + 8) = heavyMpActionToken("showhud");
     press();
     assert(forwarded == 8);
@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
     assert(forwarded == 9);
     // Existing native notification bridge is retained.
     nativeNoticeReady = true;
-    nativeHudEngine = reinterpret_cast<Ptr>(&fakeSubmit) - 0x622fa0;
+    nativeHudEngine = reinterpret_cast<Ptr>(&fakeSubmit) - 0x6232e0;
     originalNoticeTick = fakeTick;
     std::array<unsigned char, 96> manager{};
     manager[0x38] = manager[0x3b] = 1;

@@ -11,8 +11,8 @@
 class HeavyMpDevTools {
   public:
     // ETS2 1.62.3.3s. An object is only touched when its name and setter match.
-    static constexpr std::size_t consoleCvar = 0x2E626F0, developerCvar = 0x36AA260, plainSet = 0x326940,
-                                 atomicSet = 0x326AB0;
+    static constexpr std::size_t consoleCvar = 0x2e64890, developerCvar = 0x36ac400, plainSet = 0x326b50,
+                                 atomicSet = 0x326cc0;
     static constexpr unsigned none = 0, allow = 1, block = 2;
     static constexpr std::uint64_t staleMs = 3000;
 

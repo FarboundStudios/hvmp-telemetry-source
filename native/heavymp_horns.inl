@@ -4,7 +4,7 @@ constexpr std::size_t hornFlagsOffset = 0x668;
 void releaseHorn(Ptr& event) {
     if (!event)
         return;
-    if (readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e1280) {
+    if (readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e3458) {
         method<void>(event, 0x38, unsigned{1});
         method<void>(event, 0, unsigned{1});
     }
@@ -35,9 +35,9 @@ std::string airHornSound(const Truck& t) {
         std::string path;
         if (!readString(accessory + 0x10, path, 256) || path.find("horn") == std::string::npos)
             continue;
-        const Ptr data = call<Ptr>(0x8e2f20, accessory);
+        const Ptr data = call<Ptr>(0x8e36e0, accessory);
         if (!readable(data, 0x298) || field<LONG>(data, 8) >= 0 ||
-            method<Ptr>(data, 0x28) != engine + 0x1e59db0)
+            method<Ptr>(data, 0x28) != engine + 0x1e5bda0)
             continue;
         if (readString(data + 0x278, path, 256) && path.size() > 9 && path.front() == '/' &&
             path.substr(path.size() - 9) == ".soundref" && path.find("..") == std::string::npos)
@@ -82,13 +82,13 @@ void updateHorns(Truck& t) {
                 path = i ? "/sound/truck/air_horn/air_horn_04.soundref"
                          : "/def/vehicle/truck/scania.r/cabin/sound_horn.soundref";
             const char* ref = path.c_str();
-            call<unsigned char>(0x6ae2f0, &t.hornEvents[i], &ref, unsigned{5}, unsigned{0x10});
+            call<unsigned char>(0x6ae630, &t.hornEvents[i], &ref, unsigned{5}, unsigned{0x10});
             if (t.hornEvents[i])
                 log(i ? "[HeavyMP horn] Native positional air horn loaded."
                       : "[HeavyMP horn] Native positional horn loaded.");
         }
         if (t.hornEvents[i])
-            call<void>(0xae2570, t.hornEvents[i], char{1}, &pose, velocity.data());
+            call<void>(0xae2d20, t.hornEvents[i], char{1}, &pose, velocity.data());
     }
 }
 void guardedHorns(Truck& t) {
@@ -102,14 +102,14 @@ void guardedHorns(Truck& t) {
 }
 bool readLocalHorns(unsigned* out) {
     *out = 0;
-    const Ptr world = field<Ptr>(engine, 0x3714fb0);
+    const Ptr world = field<Ptr>(engine, 0x3717168);
     if (!readable(world, 0x31b8))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
     if (!readable(actor, 0x1d48))
         return false;
     const Ptr physics = field<Ptr>(actor, 0x18);
-    if (!readable(physics, 0x208) || field<Ptr>(physics, 0) != engine + 0x2332578)
+    if (!readable(physics, 0x208) || field<Ptr>(physics, 0) != engine + 0x2334908)
         return false;
     // The 1.62.3.3 input update at 0x95ba00 writes bits 0x100/0x200
     // into this controller even when its optional horn sound is absent.
@@ -132,8 +132,8 @@ bool validateHorns() {
     constexpr unsigned char play[] = {0x48, 0x85, 0xc9, 0x74, 0x7d, 0x48, 0x89, 0x5c};
     constexpr unsigned char controller[] = {0x48, 0x8b, 0x8f, 0x40, 0x1d, 0, 0};
     constexpr unsigned char flags[] = {0x66, 0x89, 0x8f, 0x68, 0x06, 0, 0};
-    return !memcmp(reinterpret_cast<void*>(engine + 0x6ae2f0), create, sizeof(create)) &&
-           !memcmp(reinterpret_cast<void*>(engine + 0xae2570), play, sizeof(play)) &&
-           !memcmp(reinterpret_cast<void*>(engine + 0x876d60), controller, sizeof(controller)) &&
-           !memcmp(reinterpret_cast<void*>(engine + 0x95ba70), flags, sizeof(flags));
+    return !memcmp(reinterpret_cast<void*>(engine + 0x6ae630), create, sizeof(create)) &&
+           !memcmp(reinterpret_cast<void*>(engine + 0xae2d20), play, sizeof(play)) &&
+           !memcmp(reinterpret_cast<void*>(engine + 0x877510), controller, sizeof(controller)) &&
+           !memcmp(reinterpret_cast<void*>(engine + 0x95c210), flags, sizeof(flags));
 }

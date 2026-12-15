@@ -15,7 +15,7 @@ float carRevs(float rpm) {
     return std::isfinite(rpm) ? std::clamp(.15f + (rpm - 800.0f) * (.85f / 4000.0f), 0.0f, 1.0f) : 0.0f;
 }
 void releaseCarSound(Ptr& event) {
-    if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e1280) {
+    if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e3458) {
         method<void>(event, 0x38, unsigned{1});
         method<void>(event, 0, unsigned{1});
     }
@@ -32,7 +32,7 @@ void updateCarEffect(CarEngineEffect& effect, HeavyMpCarEngineState::Edge edge, 
         const char* path = edge == HeavyMpCarEngineState::start
                                ? "/def/vehicle/truck/heavymp.megane/engine/sound_start.soundref"
                                : "/def/vehicle/truck/heavymp.megane/engine/sound_stop.soundref";
-        call<unsigned char>(0x6ae2f0, &effect.event, &path, unsigned{5}, unsigned{0x10});
+        call<unsigned char>(0x6ae630, &effect.event, &path, unsigned{5}, unsigned{0x10});
         effect.created = GetTickCount64();
     }
     if (!effect.event)
@@ -43,13 +43,13 @@ void updateCarEffect(CarEngineEffect& effect, HeavyMpCarEngineState::Edge edge, 
     }
     // Play a start/stop recording once, after its asynchronous resource is ready.
     if (!effect.started && readable(effect.event, 16) && field<Ptr>(effect.event, 8)) {
-        call<void>(0xae2570, effect.event, char{1}, &pose, velocity.data());
+        call<void>(0xae2d20, effect.event, char{1}, &pose, velocity.data());
         effect.started = true;
     }
 }
 void freeEngineEvent(Truck& t, unsigned i) {
     const Ptr event = t.engineEvents[i];
-    if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e1280) {
+    if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e3458) {
         method<void>(event, 0x38, unsigned{1});
         method<void>(event, 0, unsigned{1});
     }
@@ -76,7 +76,7 @@ void guardedFreeEngineAudio(Truck& t) {
 bool readLocalAudio(std::array<std::string, 3>* out) {
     if (!out || !enabled || faulted)
         return false;
-    const Ptr world = field<Ptr>(engine, 0x3714fb0);
+    const Ptr world = field<Ptr>(engine, 0x3717168);
     if (!readable(world, 0x31b8))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
@@ -99,7 +99,7 @@ bool readLocalAudio(std::array<std::string, 3>* out) {
     out->fill({});
     for (unsigned i = 0; i < 3; ++i) {
         const Ptr event = field<Ptr>(audio, offsets[i]);
-        if (!readable(event, 16) || field<Ptr>(event, 0) != engine + 0x22e1280)
+        if (!readable(event, 16) || field<Ptr>(event, 0) != engine + 0x22e3458)
             continue;
         const Ptr backend = field<Ptr>(event, 8);
         if (!readable(backend, 0x50))
@@ -158,7 +158,7 @@ void updateEngineAudio(Truck& t) {
                 continue;
             t.audioRetryAt[i] = now;
             const char* path = reference.c_str();
-            call<unsigned char>(0x6ae2f0, &t.engineEvents[i], &path, unsigned{5}, unsigned{0x10});
+            call<unsigned char>(0x6ae630, &t.engineEvents[i], &path, unsigned{5}, unsigned{0x10});
             t.audioCreatedAt[i] = now;
         }
         const Ptr event = t.engineEvents[i];
@@ -178,21 +178,21 @@ void updateEngineAudio(Truck& t) {
         }
         for (unsigned j = 0; j < 6; ++j) {
             if (!t.engineParameters[i][j])
-                t.engineParameters[i][j] = call<Ptr>(0x6a9ce0, event, &names[j]);
+                t.engineParameters[i][j] = call<Ptr>(0x6aa020, event, &names[j]);
             if (t.engineParameters[i][j])
-                call<void>(0x6a9d50, event, t.engineParameters[i][j], values[j]);
+                call<void>(0x6aa090, event, t.engineParameters[i][j], values[j]);
         }
         if (isLightVehicleEngine(reference)) {
-            const Ptr parameter = call<Ptr>(0x6a9ce0, event, &carRevsToken);
+            const Ptr parameter = call<Ptr>(0x6aa020, event, &carRevsToken);
             if (parameter) {
-                call<void>(0x6a9d50, event, parameter, carRevs(a.rpm));
+                call<void>(0x6aa090, event, parameter, carRevs(a.rpm));
                 if (i == 0 && !t.audioLogged) {
                     t.audioLogged = true;
                     log("[HeavyMP audio] Car diesel backend ready; normalized revs/load/speed.");
                 }
             }
         }
-        call<void>(0xae2570, event, static_cast<char>(running), &pose, velocity.data());
+        call<void>(0xae2d20, event, static_cast<char>(running), &pose, velocity.data());
         if (i == 0 && t.engineParameters[i][0] && !t.audioLogged) {
             t.audioLogged = true;
             char line[350]{};
@@ -213,6 +213,6 @@ void guardedEngineAudio(Truck& t) {
     }
 }
 bool validateEngineAudio() {
-    return validateHorns() && field<std::uint64_t>(engine, 0x6a9ce0) == 0x8418b4c28ec8348ULL &&
-           field<std::uint64_t>(engine, 0x6a9d50) == 0x8418b4c28ec8348ULL;
+    return validateHorns() && field<std::uint64_t>(engine, 0x6aa020) == 0x8418b4c28ec8348ULL &&
+           field<std::uint64_t>(engine, 0x6aa090) == 0x8418b4c28ec8348ULL;
 }

@@ -6,7 +6,7 @@ ULONGLONG localSirenCreated = 0;
 std::string localSirenFamily;
 void freeLocalSiren() {
     for (const Ptr event : {localSirenEvent, localHornFallbackEvent})
-        if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e1280) {
+        if (event && readable(event, 16) && field<Ptr>(event, 0) == engine + 0x22e3458) {
             method<void>(event, 0x38, unsigned{1});
             method<void>(event, 0, unsigned{1});
         }
@@ -49,7 +49,7 @@ void localSirenFrame(const scs_value_dplacement_t& sdk, float speed, bool drivin
         freeLocalSiren();
         return;
     }
-    const Ptr world = field<Ptr>(engine, 0x3714fb0);
+    const Ptr world = field<Ptr>(engine, 0x3717168);
     if (!readable(world, 0x31b8)) {
         freeLocalSiren();
         return;
@@ -64,7 +64,7 @@ void localSirenFrame(const scs_value_dplacement_t& sdk, float speed, bool drivin
         log(on ? "[HeavyMP siren] Toggle ON (synchronized)." : "[HeavyMP siren] Toggle OFF (synchronized).");
     if (on && !localSirenEvent) {
         const char* path = heavyMpSirenReference(family);
-        call<unsigned char>(0x6ae2f0, &localSirenEvent, &path, unsigned{5}, unsigned{0x10});
+        call<unsigned char>(0x6ae630, &localSirenEvent, &path, unsigned{5}, unsigned{0x10});
         localSirenCreated = GetTickCount64();
     }
     HeavyMpNativePeer peer;
@@ -83,18 +83,18 @@ void localSirenFrame(const scs_value_dplacement_t& sdk, float speed, bool drivin
     const Ptr audio = field<Ptr>(actor, actorAudioOffset);
     const Ptr horn = readable(audio, 0x100) ? field<Ptr>(audio, 0xf8) : 0;
     const bool nativeHorn =
-        readable(horn, 16) && field<Ptr>(horn, 0) == engine + 0x22e1280 && field<Ptr>(horn, 8);
+        readable(horn, 16) && field<Ptr>(horn, 0) == engine + 0x22e3458 && field<Ptr>(horn, 8);
     const bool fallbackPressed = (raw & 1) && !nativeHorn;
     if (fallbackPressed && !localHornFallbackEvent) {
         const char* path = police ? "/def/vehicle/truck/heavymp.megane/cabin/horn.soundref"
                                   : "/def/vehicle/truck/heavymp.escort/cabin/horn.soundref";
-        call<unsigned char>(0x6ae2f0, &localHornFallbackEvent, &path, unsigned{5}, unsigned{0x10});
+        call<unsigned char>(0x6ae630, &localHornFallbackEvent, &path, unsigned{5}, unsigned{0x10});
         if (localHornFallbackEvent)
             log("[HeavyMP horn] Local car horn fallback created; stock horn event absent.");
     }
     if (localHornFallbackEvent && readable(localHornFallbackEvent, 16) &&
         field<Ptr>(localHornFallbackEvent, 8))
-        call<void>(0xae2570, localHornFallbackEvent, static_cast<char>(fallbackPressed), &pose,
+        call<void>(0xae2d20, localHornFallbackEvent, static_cast<char>(fallbackPressed), &pose,
                    velocity.data());
     if (localSirenEvent) {
         if (!readable(localSirenEvent, 16) || !field<Ptr>(localSirenEvent, 8)) {
@@ -107,7 +107,7 @@ void localSirenFrame(const scs_value_dplacement_t& sdk, float speed, bool drivin
             }
             return;
         }
-        call<void>(0xae2570, localSirenEvent, static_cast<char>(on), &pose, velocity.data());
+        call<void>(0xae2d20, localSirenEvent, static_cast<char>(on), &pose, velocity.data());
     }
 }
 void guardedLocalSirenFrame(const scs_value_dplacement_t& sdk, float speed, bool driving) {

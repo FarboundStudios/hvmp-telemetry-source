@@ -5,7 +5,7 @@
 bool nativeCameraSnapshot(HeavyMpTagCamera* output) {
     if (!output || !enabled || faulted)
         return false;
-    const Ptr manager = field<Ptr>(engine, 0x3715018);
+    const Ptr manager = field<Ptr>(engine, 0x37171d0);
     if (!readable(manager, 0x78))
         return false;
     Ptr selected = 0;

@@ -34,23 +34,23 @@ int main() {
                             physics = 0x400000, definition = 0x500000, parts = 0x600000, part = 0x700000,
                             path = 0x800000;
     Memory memory;
-    memory.put(base + 0x3715000, manager);
-    memory.put(manager, base + 0x240b190);
+    memory.put(base + 0x37171b8, manager);
+    memory.put(manager, base + 0x240d668);
     memory.put(manager + 0xf8, table);
     memory.put(manager + 0x100, std::uint64_t(1));
     memory.put(manager + 0x108, std::uint64_t(50));
     memory.put(table, actor);
     for (unsigned i = 0; i < 0x438; ++i)
         memory.put(actor + i, static_cast<unsigned char>(0));
-    memory.put(actor, base + 0x2410ad8);
+    memory.put(actor, base + 0x2412ef8);
     memory.put(actor + 0x210, physics);
-    memory.put(physics, base + 0x2416be8);
+    memory.put(physics, base + 0x2419158);
     memory.put(actor + 0x410, definition);
-    memory.put(definition, base + 0x23513e0);
+    memory.put(definition, base + 0x2353788);
     memory.put(physics + 0x1c0, std::uint32_t(0));
     memory.put(physics + 0x1c4, .75f);
     memory.put(actor + 0x420, std::uint32_t(21));
-    memory.put(definition + 0x1f8, base + 0x2252190);
+    memory.put(definition + 0x1f8, base + 0x2254320);
     memory.put(definition + 0x200, std::uint64_t(0x1300000));
     memory.put(definition + 0x208, std::uint64_t(3));
     memory.put(definition + 0x210, std::uint64_t(3));
@@ -65,7 +65,7 @@ int main() {
     memory.put(definition + 0x20, std::uint64_t(1));
     memory.put(definition + 0x28, std::uint64_t(1));
     memory.put(parts, part);
-    memory.put(part, base + 0x2321490);
+    memory.put(part, base + 0x2323830);
     memory.put(part + 0x18, path);
     const std::string asset = "/def/vehicle/ai/bgeed/chassis.sii";
     memory.put(part + 0x20, static_cast<std::uint32_t>(asset.size()));
@@ -83,7 +83,7 @@ int main() {
            result.vehicles[0].paintColor[0] == 6 * .1f);
     memory.put(definition + 0x208, std::uint64_t(0));
     memory.put(manager + 0x20, std::uint64_t(0x1400000));
-    memory.put(0x1400010, base + 0x2252190);
+    memory.put(0x1400010, base + 0x2254320);
     memory.put(0x1400018, std::uint64_t(0x1300000));
     memory.put(0x1400020, std::uint64_t(3));
     memory.put(0x1400028, std::uint64_t(3));
@@ -102,7 +102,7 @@ int main() {
     memory.put(part + 0x20, static_cast<std::uint32_t>(asset.size()));
     memory.put(physics, base + 1);
     assert(capture().vehicles.empty());
-    memory.put(physics, base + 0x2416be8);
+    memory.put(physics, base + 0x2419158);
     bool changed = false;
     result = heavympCaptureTraffic(base, true, [&](auto at, auto output, auto count) {
         if (at == actor + 0x420) {
@@ -125,13 +125,13 @@ int main() {
     constexpr std::uint64_t trailer = 0xb00000, tp = 0xc00000, td = 0xd00000, tparts = 0xe00000,
                             modelList = 0xf00000, tmodel = 0x1000000;
     memory.put(actor + 0x418, trailer);
-    memory.put(trailer, base + 0x2413818);
+    memory.put(trailer, base + 0x2415c38);
     memory.put(trailer + 0xf8, tp);
     memory.put(trailer + 0x2f0, td);
     memory.put(trailer + 0x2f8, std::uint64_t(0));
-    memory.put(tp, base + 0x2417018);
+    memory.put(tp, base + 0x2419588);
     memory.put(tp + 0x228, td);
-    memory.put(td, base + 0x2351c98);
+    memory.put(td, base + 0x2354090);
     memory.put(tp + 0x30, modelList);
     memory.put(tp + 0x38, std::uint64_t(1));
     memory.put(modelList, tmodel);
@@ -147,7 +147,7 @@ int main() {
     for (unsigned i = 0; i < 3; i++) {
         const auto a = std::uint64_t(0x1100000 + i * 0x1000), p = std::uint64_t(0x1200000 + i * 0x1000);
         memory.put(tparts + i * 8, a);
-        memory.put(a, base + (i == 0 ? 0x2321490 : i == 1 ? 0x2328148 : 0x2321dd8));
+        memory.put(a, base + (i == 0 ? 0x2323830 : i == 1 ? 0x232a4f0 : 0x2324178));
         memory.put(a + 0x18, p);
         memory.put(a + 0x20, static_cast<std::uint32_t>(paths[i].size()));
         memory.put(a + 0x24, std::uint32_t(256));

@@ -40,7 +40,7 @@ struct SedanFmodApi {
     }
 } sedanFmod;
 void* sedanFmodInstance(Ptr wrapper) {
-    if (!wrapper || !readable(wrapper, 16) || field<Ptr>(wrapper, 0) != engine + 0x22e1280)
+    if (!wrapper || !readable(wrapper, 16) || field<Ptr>(wrapper, 0) != engine + 0x22e3458)
         return nullptr;
     const Ptr backend = field<Ptr>(wrapper, 8);
     // FMOD backend +0xa0 is verified from the 1.62.3.3 sound backend layout.

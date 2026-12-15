@@ -9,8 +9,8 @@ using DealerOwner = Ptr (*)(Ptr, Ptr);
 DealerOwner originalDealerOwner = nullptr;
 thread_local bool heavyMpDealerLoading = false;
 thread_local unsigned heavyMpDealerAccepted = 0;
-constexpr Ptr dealerOwnerReturnRva = 0x1083f76;
-constexpr Ptr dealerBrandsRva = 0x2e407b8;
+constexpr Ptr dealerOwnerReturnRva = 0x1084886;
+constexpr Ptr dealerBrandsRva = 0x2e42958;
 Ptr dealerOwnerResult(Ptr result, Ptr caller) {
     // The exact loader call tests only for nonzero, then discards the result.
     // Other callers (and all calls outside our scoped brand load) are unchanged.
@@ -64,7 +64,7 @@ void refreshHeavyMpDealerLabel() {
         const char* name = "truck.mod_dealer";
         const char* reference = "truck.dealer_map";
         using Find = Ptr (*)(const char**);
-        auto find = reinterpret_cast<Find>(menuEngine + 0x51e120);
+        auto find = reinterpret_cast<Find>(menuEngine + 0x51e330);
         const Ptr target = find(&name), source = find(&reference);
         if (!target || !source || *reinterpret_cast<Ptr*>(target) != *reinterpret_cast<Ptr*>(source))
             return;

@@ -83,7 +83,7 @@ void trafficFree(TrafficVisual& v, Ptr current) {
     if (v.world == current) {
         trafficColliderDestroy(v.collider);
         if (v.physics) {
-            call<void>(0x12de760, v.physics, static_cast<unsigned char>(0), static_cast<unsigned char>(0));
+            call<void>(0x12dffa0, v.physics, static_cast<unsigned char>(0), static_cast<unsigned char>(0));
             method<void>(v.physics, 0, static_cast<unsigned>(1));
         }
         release(v.definition);
@@ -93,15 +93,15 @@ void trafficFree(TrafficVisual& v, Ptr current) {
 bool trafficCreate(TrafficVisual& v) {
     const bool trailer = v.sample.vehicleType == 255;
     v.failureStage = "definition_factory";
-    v.definition = factory(trailer ? 0x1e5a2c0 : 0x1e5a210);
+    v.definition = factory(trailer ? 0x1e5c2b0 : 0x1e5c200);
     if (!v.definition)
         return false;
     for (const auto& part : v.sample.accessories) {
         v.failureStage = "accessory_factory";
-        Ptr item = factory(part.kind == 1   ? 0x1e53260
-                           : part.kind == 3 ? 0x1e54160
-                           : part.kind == 4 ? 0x1e53540
-                                            : 0x1e53210);
+        Ptr item = factory(part.kind == 1   ? 0x1e55250
+                           : part.kind == 3 ? 0x1e56150
+                           : part.kind == 4 ? 0x1e55530
+                                            : 0x1e55200);
         if (!item)
             return false;
         if (!string(item + 0x10, part.path.c_str())) {
@@ -127,7 +127,7 @@ bool trafficCreate(TrafficVisual& v) {
     if (!trailer && v.sample.hasPaintColor) {
         v.failureStage = "paint_palette";
         const Ptr palette = v.definition + 0x1f8;
-        if (field<Ptr>(palette, 0) != engine + 0x2252190 || !method<bool>(palette, 0x18, size_t{1}))
+        if (field<Ptr>(palette, 0) != engine + 0x2254320 || !method<bool>(palette, 0x18, size_t{1}))
             return false;
         const Ptr colors = field<Ptr>(palette, 8);
         if (!readable(colors, 12))
@@ -136,24 +136,24 @@ bool trafficCreate(TrafficVisual& v) {
         field<size_t>(palette, 16) = 1;
     }
     v.failureStage = "physics_allocation";
-    const Ptr allocation = call<Ptr>(0x1d53bc8, size_t{trailer ? 0x238u : 0x328u});
+    const Ptr allocation = call<Ptr>(0x1d55408, size_t{trailer ? 0x238u : 0x328u});
     if (!allocation)
         return false;
-    v.physics = call<Ptr>(trailer ? 0x12ee4a0 : 0x12e9310, allocation, Ptr{0});
+    v.physics = call<Ptr>(trailer ? 0x12efce0 : 0x12eab50, allocation, Ptr{0});
     if (!readable(v.physics, trailer ? 0x238 : 0x328))
         return false;
     InterlockedIncrement(reinterpret_cast<LONG*>(v.definition + 8));
     field<Ptr>(v.physics, trailer ? 0x228 : 0x310) = v.definition;
     field<float>(v.physics, 0x1c4) = v.sample.lookSeed;
     field<unsigned>(v.physics, 0x1b8) = 0x2000; // Visual replicas: no dynamic contact bodies.
-    call<void>(0x12c08b0, v.physics, v.definition, static_cast<unsigned char>(1),
+    call<void>(0x12c20f0, v.physics, v.definition, static_cast<unsigned char>(1),
                static_cast<unsigned char>(0));
     return true;
 }
 void trafficDensity(Ptr manager, unsigned role, unsigned limit) {
     if (manager == trafficManager && role == trafficAppliedRole && limit == trafficAppliedLimit)
         return;
-    if (!readable(manager, 0x600) || field<Ptr>(manager, 0) != engine + 0x240b190)
+    if (!readable(manager, 0x600) || field<Ptr>(manager, 0) != engine + 0x240d668)
         return;
     const Ptr data = field<Ptr>(manager, 0x18);
     if (!readable(data, 0x14))
@@ -164,7 +164,7 @@ void trafficDensity(Ptr manager, unsigned role, unsigned limit) {
     const float density = heavyMpTrafficDensityMultiplier(base, limit, role == 2);
     // Exact entry called by the verified g_traffic configuration callback.
     // It adjusts the native population and removes excess actors safely.
-    call<void>(0x1252880, manager, density);
+    call<void>(0x12540c0, manager, density);
     trafficManager = manager;
     trafficAppliedRole = role;
     trafficAppliedLimit = limit;
@@ -177,7 +177,7 @@ bool trafficSafeDensity(unsigned role) {
     if (trafficDensityFault)
         return false;
     __try {
-        trafficDensity(field<Ptr>(engine, 0x3715000), role, trafficLimit);
+        trafficDensity(field<Ptr>(engine, 0x37171b8), role, trafficLimit);
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         trafficDensityFault = true;
@@ -191,7 +191,7 @@ void trafficEmergencyStop() {
     for (auto& v : trafficVisuals) {
         v.ready = false;
         // A ghost replica must not leave an invisible solid body behind.
-        if (v.world == field<Ptr>(engine, 0x3714fb0))
+        if (v.world == field<Ptr>(engine, 0x3717168))
             trafficColliderDestroy(v.collider);
     }
     // If another operation faulted, the independently guarded population setter
@@ -202,7 +202,7 @@ void trafficTick(bool driving) {
     if (!trafficApiReady || trafficFault)
         return;
     const auto now = GetTickCount64();
-    const Ptr world = field<Ptr>(engine, 0x3714fb0);
+    const Ptr world = field<Ptr>(engine, 0x3717168);
     const bool active = trafficControlAt && now - trafficControlAt <= 1000 && readable(world, 0x31b8) &&
                         field<Ptr>(world, 0x31b0);
     const unsigned role = active ? trafficRole : 0;
@@ -290,7 +290,7 @@ void trafficTick(bool driving) {
                     trafficFree(v, world);
                     continue;
                 }
-                call<void>(0x12de760, v.physics, static_cast<unsigned char>(1),
+                call<void>(0x12dffa0, v.physics, static_cast<unsigned char>(1),
                            static_cast<unsigned char>(0));
                 v.ready = true;
                 char line[480]{};

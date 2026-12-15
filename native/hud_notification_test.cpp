@@ -17,7 +17,7 @@ void fakeTick(Ptr) {
 int main() {
     assert(!enqueueNativeNotice(L"Inactive", true));
     nativeNoticeReady = true;
-    nativeHudEngine = reinterpret_cast<Ptr>(&fakeSubmit) - 0x622fa0;
+    nativeHudEngine = reinterpret_cast<Ptr>(&fakeSubmit) - 0x6232e0;
     originalNoticeTick = fakeTick;
     std::array<unsigned char, 96> manager{};
     manager[0x38] = manager[0x3b] = 1;

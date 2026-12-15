@@ -37,7 +37,7 @@ void warnDrivingInput(const char* action) {
 }
 const char* restrictedInputAction(Ptr action) {
     __try {
-        if (*reinterpret_cast<Ptr*>(action) != menuEngine + 0x22453f0)
+        if (*reinterpret_cast<Ptr*>(action) != menuEngine + 0x2247580)
             return nullptr;
         return heavyMpRestrictedAction(*reinterpret_cast<ULONGLONG*>(action + 8));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -51,7 +51,7 @@ void nativeActionPress(Ptr action, ULONGLONG time, Ptr duration, unsigned char s
         // The stock consumer acknowledges an input without emitting its pressed
         // event or executing its command. Its held state prevents delayed activation
         // after stopping; the game's evaluator resets it when the binding is released.
-        reinterpret_cast<void (*)(Ptr)>(menuEngine + 0x1f93f0)(action);
+        reinterpret_cast<void (*)(Ptr)>(menuEngine + 0x1f9600)(action);
         ++blockedInputActions;
         warnDrivingInput(name);
         return;
@@ -63,10 +63,10 @@ bool installNativeActions() {
                                         0x83, 0x79, 0x50, 0x01, 0x49, 0x8b, 0xf9, 0x48, 0x8b, 0xd9};
     const unsigned char consumeBytes[] = {0x83, 0x79, 0x50, 0x01, 0x75, 0x5a, 0x48, 0x8b,
                                           0x81, 0xf0, 0x00, 0x00, 0x00, 0x48, 0x85, 0xc0};
-    auto target = reinterpret_cast<void*>(menuEngine + 0x1f95f0);
+    auto target = reinterpret_cast<void*>(menuEngine + 0x1f9800);
     if (memcmp(target, pressBytes, sizeof(pressBytes)) ||
-        memcmp(reinterpret_cast<void*>(menuEngine + 0x1f93f0), consumeBytes, sizeof(consumeBytes)) ||
-        *reinterpret_cast<Ptr*>(menuEngine + 0x22453f0) != menuEngine + 0x1f9260)
+        memcmp(reinterpret_cast<void*>(menuEngine + 0x1f9600), consumeBytes, sizeof(consumeBytes)) ||
+        *reinterpret_cast<Ptr*>(menuEngine + 0x2247580) != menuEngine + 0x1f9470)
         return false;
     if (MH_CreateHook(target, reinterpret_cast<void*>(&nativeActionPress),
                       reinterpret_cast<void**>(&originalActionPress)) != MH_OK)

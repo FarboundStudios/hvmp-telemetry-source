@@ -40,12 +40,12 @@ SharedWorld worldState() {
 bool clockReader(Ptr caller) {
     switch (caller) {
     case 0x54b76d:
-    case 0x87909e:
-    case 0xf153a4:
-    case 0x1130237:
-    case 0x1239c65:
-    case 0x1239cc6:
-    case 0x13a12e6:
+    case 0x87984e:
+    case 0xf15b54:
+    case 0x1130cd7:
+    case 0x123afa5:
+    case 0x123b006:
+    case 0x13a2b26:
         return true;
     default:
         return false;
@@ -134,7 +134,7 @@ void setRoomWeather(Ptr economy, int target, char instant) {
 void environmentTick() {
     if (!environmentReady || environmentFault)
         return;
-    const Ptr world = field<Ptr>(engine, 0x3714fb0);
+    const Ptr world = field<Ptr>(engine, 0x3717168);
     Ptr economy = 0;
     if (readable(world, 0x31b8) && field<Ptr>(world, 0x31b0))
         economy = field<Ptr>(world, 0x998);
@@ -187,7 +187,7 @@ void guardedEnvironmentTick() {
     }
 }
 bool attachEnvironment() {
-    constexpr Ptr rvas[] = {0x4e74d0, 0x53af70, 0x4fc280, 0x4ed7b0, 0x4f12e0};
+    constexpr Ptr rvas[] = {0x4e76e0, 0x53b180, 0x4fc490, 0x4ed9c0, 0x4f14f0};
     constexpr unsigned char entries[][8] = {{0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b},
                                             {0x44, 0x8b, 0xc1, 0x48, 0x8b, 0x0d, 0xc6, 0xa0},
                                             {0x48, 0x89, 0x5c, 0x24, 0x18, 0x48, 0x89, 0x7c},
