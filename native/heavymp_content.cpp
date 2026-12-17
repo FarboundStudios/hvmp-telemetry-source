@@ -16,6 +16,7 @@
 #include <atomic>
 #include "vendor/minhook/include/MinHook.h"
 #include "heavymp_content.h"
+#include "heavymp_notice_packet.h"
 #include "heavymp_career_starter.h"
 #pragma comment(lib, "bcrypt.lib")
 #pragma comment(lib, "shell32.lib")
@@ -645,6 +646,12 @@ void heavymp_content_early_attach() {
 }
 void heavymp_content_staff_access(bool allowed) {
     staffVehicleUntil = allowed ? GetTickCount64() + 3000 : 0;
+}
+
+void heavymp_content_notice(const unsigned char* data, unsigned size) {
+    wchar_t text[280]{};
+    if (heavyMpNoticePacket(data, size, text))
+        enqueueNativeNotice(text, false);
 }
 
 void heavymp_content_driving(float speed, bool driving) {

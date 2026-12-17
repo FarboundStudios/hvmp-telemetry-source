@@ -23,6 +23,7 @@
 #include "heavymp_native.h"
 #include "heavymp_zone_policy.h"
 #include "heavymp_content.h"
+#include "heavymp_notice_packet.h"
 #include "common/scssdk_telemetry_truck_common_channels.h"
 #include "common/scssdk_telemetry_common_configs.h"
 #include "vendor/minhook/include/MinHook.h"
@@ -609,6 +610,10 @@ void heavymp_vehicles_frame(const scs_value_dplacement_t& local, bool available,
             memcpy(&allowed, data + 8, 4);
             if (bytes == 16 && version == 1)
                 heavymp_content_staff_access(allowed == 1);
+            continue;
+        }
+        if (memcmp(data, "HMN1", 4) == 0) {
+            heavymp_content_notice(data, static_cast<unsigned>(bytes));
             continue;
         }
         if (memcmp(data, "HMK1", 4) == 0) {

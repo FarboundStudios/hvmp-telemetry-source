@@ -60,7 +60,7 @@ try {
             'content_reader', 'hud_notification', 'dispatch_telemetry', 'collision_policy',
             'traffic_capture', 'traffic_lab_wire', 'traffic_lease', 'traffic_motion',
             'snapshot_pool', 'packet_inbox', 'performance_counter', 'work_budget',
-            'car_engine_state', 'siren_latch', 'vehicle_audio', 'zone_policy', 'player_projection', 'devtools', 'menu_visibility', 'rva'
+            'car_engine_state', 'siren_latch', 'vehicle_audio', 'zone_policy', 'player_projection', 'devtools', 'menu_visibility', 'rva', 'notice_packet'
         )
         foreach ($name in $testNames) {
             $executable = "$name-test.exe"
