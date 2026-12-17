@@ -57,8 +57,7 @@ using WheelUpdate = void (*)(Ptr);
 WheelUpdate originalWheelUpdate = nullptr;
 void* wheelUpdateAddress = nullptr;
 std::atomic<unsigned> visible{0};
-#include "heavymp_game_build.h"
-constexpr auto& fingerprint = HeavyMpGameBuild::sha256;
+#include "heavymp_rva.h"
 struct Placement {
     float x, y, z;
     short sx, sz;
@@ -196,14 +195,14 @@ bool executableMatches() {
     char hex[65]{};
     for (unsigned i = 0; i < 32; ++i)
         sprintf_s(hex + 2 * i, 3, "%02x", digest[i]);
-    return okay && strcmp(hex, fingerprint) == 0;
+    return okay && heavymp_build_select(hex);
 }
 #include "heavymp_environment.inl"
 Ptr factory(unsigned descriptor) {
-    const unsigned index = field<unsigned>(engine, 0x2796ae8);
+    const unsigned index = field<unsigned>(engine, heavymp_rva(0x2796ae8));
     if (index > 3)
         return 0;
-    const Ptr manager = field<Ptr>(engine, 0x36e6e98 + index * 8);
+    const Ptr manager = field<Ptr>(engine, heavymp_rva(0x36e6e98) + index * 8);
     if (!readable(manager, 8))
         return 0;
     const Ptr unit = call<Ptr>(field<Ptr>(engine, descriptor + 8) - engine, manager, Ptr{0});
@@ -219,7 +218,7 @@ void release(Ptr& unit) {
     method<void>(unit, 8);
     const LONG old = InterlockedDecrement(reinterpret_cast<LONG*>(unit + 8)) + 1;
     if ((old & 0x1ffffff) == 1)
-        call<void>(0xff360, unit);
+        call<void>(heavymp_rva(0xff360), unit);
     unit = 0;
 }
 bool string(Ptr destination, const char* text) {
@@ -255,11 +254,11 @@ constexpr Accessory stock[] = {{1, "/def/vehicle/truck/daf.xf_euro6/data.sii"},
                                {3, "/def/vehicle/r_hub/rear_hub_01.sii"},
                                {3, "/def/vehicle/r_nuts/rear_nuts_01_steel.sii"}};
 Ptr definition() {
-    const Ptr unit = factory(0x1e524f0);
+    const Ptr unit = factory(heavymp_rva(0x1e524f0));
     if (!unit)
         return 0;
     for (const auto& item : stock) {
-        const unsigned descriptor = item.kind == 1 ? 0x1e55250 : item.kind == 3 ? 0x1e56150 : 0x1e55530;
+        const unsigned descriptor = item.kind == 1 ? heavymp_rva(0x1e55250) : item.kind == 3 ? heavymp_rva(0x1e56150) : heavymp_rva(0x1e55530);
         Ptr accessory = factory(descriptor);
         if (!accessory || !string(accessory + 0x10, item.path)) {
             if (accessory)
@@ -284,18 +283,18 @@ Ptr definition() {
     }
     return unit;
 }
-constexpr unsigned appearanceDescriptors[] = {0,         0x1e55250, 0x1e5bcb0, 0x1e56150,
-                                              0x1e55530, 0x1e55200, 0x1e5bc60, 0x1e57530};
-constexpr Ptr appearanceVtables[] = {0,         0x2323830, 0x2350c30, 0x232a4f0,
-                                     0x2324178, 0x2323768, 0x2350b78, 0x2330e28};
+constexpr HeavyMpLazyRva appearanceDescriptors[] = {{0},         {0x1e55250}, {0x1e5bcb0}, {0x1e56150},
+                                              {0x1e55530}, {0x1e55200}, {0x1e5bc60}, {0x1e57530}};
+constexpr HeavyMpLazyRva appearanceVtables[] = {{0},         {0x2323830}, {0x2350c30}, {0x232a4f0},
+                                     {0x2324178}, {0x2323768}, {0x2350b78}, {0x2330e28}};
 bool cargoToken(Ptr unit, std::uint64_t& id) {
-    if (!readable(unit, 0xe8) || field<Ptr>(unit, 0) != engine + 0x23513e0)
+    if (!readable(unit, 0xe8) || field<Ptr>(unit, 0) != engine + heavymp_rva(0x23513e0))
         return false;
     const unsigned handle = field<unsigned>(unit, 0xc), index = handle & 0xffff,
                    poolIndex = (handle >> 20) & 0x7ff;
     if (!handle || (handle & 0x80000000) || poolIndex >= 2040)
         return false;
-    const Ptr pool = field<Ptr>(engine, 0x30ae520 + poolIndex * 8);
+    const Ptr pool = field<Ptr>(engine, heavymp_rva(0x30ae520) + poolIndex * 8);
     if (!readable(pool, 0x90) || field<unsigned char>(pool, 0x88) != 2)
         return false;
     const auto count = field<size_t>(pool, 0x50);
@@ -334,8 +333,8 @@ Ptr findCargoData(std::uint64_t id) {
         Ptr vtable;
         std::uint64_t* data;
         size_t count, capacity;
-    } names{engine + 0x222eac8, tokens, 2, 2};
-    call<void>(0x12e330, &query, &names);
+    } names{engine + heavymp_rva(0x222eac8), tokens, 2, 2};
+    call<void>(heavymp_rva(0x12e330), &query, &names);
     for (size_t i = 0; i < query.used; ++i) {
         const Ptr unit = query.nodes[i].unit;
         std::uint64_t found = 0;
@@ -389,8 +388,8 @@ bool accessoryConfiguration(Ptr accessory, const HeavyMpAccessory& item) {
             for (size_t i = 0; i < count; ++i) {
                 const Ptr s = elements + i * 32;
                 memset(reinterpret_cast<void*>(s), 0, 32);
-                field<Ptr>(s, 0) = engine + 0x22238b0;
-                field<Ptr>(s, 8) = engine + 0x1e2861e;
+                field<Ptr>(s, 0) = engine + heavymp_rva(0x22238b0);
+                field<Ptr>(s, 8) = engine + heavymp_rva(0x1e2861e);
                 // Count includes only constructed strings, even on allocation failure.
                 field<size_t>(accessory, 0x78) = i + 1;
                 if (!string(s, item.hookups[i].c_str()))
@@ -406,7 +405,7 @@ Ptr configuredDefinition(std::shared_ptr<const HeavyMpAppearance> appearance,
     *waiting = false;
     if (!appearance || !heavympValidAppearance(*appearance))
         return 0;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     auto found = std::find_if(pendingDefinitions.begin(), pendingDefinitions.end(), [&](const auto& item) {
         return item.id == id && item.appearance->trailer == appearance->trailer;
     });
@@ -426,7 +425,7 @@ Ptr configuredDefinition(std::shared_ptr<const HeavyMpAppearance> appearance,
         item.id = id;
         item.world = world;
         item.appearance = appearance;
-        item.unit = factory(appearance->trailer ? 0x1e52fc0 : 0x1e524f0);
+        item.unit = factory(appearance->trailer ? heavymp_rva(0x1e52fc0) : heavymp_rva(0x1e524f0));
         if (!item.unit)
             return 0;
         if (!string(item.unit + 0x70, appearance->plate.c_str())) {
@@ -498,7 +497,7 @@ void pruneDefinitions(const HeavyMpNativePeer* peers, unsigned count, bool activ
     }
 }
 bool readString(Ptr s, std::string& out, size_t max) {
-    if (!readable(s, 24) || field<Ptr>(s, 0) != engine + 0x22238b0)
+    if (!readable(s, 24) || field<Ptr>(s, 0) != engine + heavymp_rva(0x22238b0))
         return false;
     const auto length = field<unsigned>(s, 16);
     const Ptr buffer = field<Ptr>(s, 8);
@@ -508,7 +507,7 @@ bool readString(Ptr s, std::string& out, size_t max) {
     return heavympText(out, max);
 }
 bool readAppearanceDefinition(Ptr unit, HeavyMpAppearance& out) {
-    if (!readable(unit, 0x90) || field<Ptr>(unit, 0) != engine + (out.trailer ? 0x2317a80 : 0x23127d0))
+    if (!readable(unit, 0x90) || field<Ptr>(unit, 0) != engine + (out.trailer ? heavymp_rva(0x2317a80) : heavymp_rva(0x23127d0)))
         return false;
     const size_t count = field<size_t>(unit, 0x20);
     const Ptr array = field<Ptr>(unit, 0x18);
@@ -573,21 +572,21 @@ bool readAppearanceDefinition(Ptr unit, HeavyMpAppearance& out) {
     return heavympValidAppearance(out);
 }
 bool readLocalAppearance(HeavyMpAppearance* out) {
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!out || !readable(world, 0x31b8))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
     if (!readable(actor, 0x20))
         return false;
     const Ptr physics = field<Ptr>(actor, 0x18);
-    if (!readable(physics, 0x200) || field<Ptr>(physics, 0) != engine + 0x2334908)
+    if (!readable(physics, 0x200) || field<Ptr>(physics, 0) != engine + heavymp_rva(0x2334908))
         return false;
     return readAppearanceDefinition(field<Ptr>(physics, 0x1f8), *out);
 }
 Ptr localTrailerPhysics(unsigned segment) {
     if (segment >= 10)
         return 0;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x31b8))
         return 0;
     const Ptr actor = field<Ptr>(world, 0x31b0);
@@ -596,7 +595,7 @@ Ptr localTrailerPhysics(unsigned segment) {
     Ptr physics = field<Ptr>(actor, 0xc8);
     std::array<Ptr, 10> seen{};
     for (unsigned i = 0; i <= segment; ++i) {
-        if (!readable(physics, 0x1060) || field<Ptr>(physics, 0) != engine + 0x22d6d08 ||
+        if (!readable(physics, 0x1060) || field<Ptr>(physics, 0) != engine + heavymp_rva(0x22d6d08) ||
             std::find(seen.begin(), seen.begin() + i, physics) != seen.begin() + i)
             return 0;
         seen[i] = physics;
@@ -742,14 +741,14 @@ bool animateTractor(Truck& t) {
 bool readLocalLights(unsigned* lights) {
     if (!lights || !enabled || faulted)
         return false;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x31b8))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
     if (!readable(actor, 0x20))
         return false;
     const Ptr physics = field<Ptr>(actor, 0x18);
-    if (!readable(physics, 0x2a4) || field<Ptr>(physics, 0) != engine + 0x2334908)
+    if (!readable(physics, 0x2a4) || field<Ptr>(physics, 0) != engine + heavymp_rva(0x2334908))
         return false;
     *lights = field<unsigned>(physics, 0x2a0);
     return true;
@@ -779,7 +778,7 @@ void prepareRemoteBody(Ptr collection) {
     // This synchronizes its placement history for a remotely driven body and
     // must precede disabling collisions. Actual visibility still needs a game test.
     const Ptr table = field<Ptr>(collection, 0);
-    if (!readable(table, 0x1a0) || field<Ptr>(table, 0x190) != engine + 0x1673d40)
+    if (!readable(table, 0x1a0) || field<Ptr>(table, 0x190) != engine + heavymp_rva(0x1673d40))
         return;
     method<void>(collection, 0x190, static_cast<unsigned char>(1));
 }
@@ -841,7 +840,7 @@ void applyRemoteCollisions(Truck& truck, bool collide, bool trailer = false) {
             const Ptr body = field<Ptr>(array, i * 8);
             // Verified ETS2 1.62.3.3s body wrapper: +8 enables contact flags,
             // +16 disables them; never call an unverified object's virtual API.
-            if (!readable(body, 0xb1) || field<Ptr>(body, 0) != engine + 0x24a11e8)
+            if (!readable(body, 0xb1) || field<Ptr>(body, 0) != engine + heavymp_rva(0x24a11e8))
                 continue;
             if (!trailer) {
                 const unsigned category = (field<unsigned>(body, 0xa4) >> 5) & 31u;
@@ -879,7 +878,7 @@ bool remoteCollisionAllowed(Truck& t, const HeavyMpNativePeer& peer) {
     if (!readable(actor, 0x20))
         return false;
     const Ptr local = field<Ptr>(actor, 0x18);
-    if (!readable(local, 0x2a4) || field<Ptr>(local, 0) != engine + 0x2334908)
+    if (!readable(local, 0x2a4) || field<Ptr>(local, 0) != engine + heavymp_rva(0x2334908))
         return false;
     const auto overlaps = [&](Ptr physics) {
         Placement pose{};
@@ -961,7 +960,7 @@ void remove(Truck& t, Ptr world) {
         return;
     }
     if (t.attached && t.physics) {
-        call<void>(0x47dbc0, world, t.physics);
+        call<void>(heavymp_rva(0x47dbc0), world, t.physics);
         t.attached = false;
     }
     if (t.physics)
@@ -970,7 +969,7 @@ void remove(Truck& t, Ptr world) {
         release(t.definition);
 }
 void tick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!ownerThread)
         ownerThread = GetCurrentThreadId();
     if (ownerThread != GetCurrentThreadId())
@@ -1026,7 +1025,7 @@ void tick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
             }
             if (!t.definition)
                 continue;
-            t.physics = factory(0x1e57ce0);
+            t.physics = factory(heavymp_rva(0x1e57ce0));
             if (!t.physics) {
                 release(t.definition);
                 continue;
@@ -1064,7 +1063,7 @@ void tick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
                 t.continuity = {};
                 t.collisionArmed = false;
                 t.definition = definition();
-                t.physics = t.definition ? factory(0x1e57ce0) : 0;
+                t.physics = t.definition ? factory(heavymp_rva(0x1e57ce0)) : 0;
                 if (t.physics)
                     method<void>(t.physics, 0x60, t.definition, unsigned{0x401});
                 log("[HeavyMP appearance] Configured assets did not load within 10 seconds. Check installed "
@@ -1084,14 +1083,14 @@ void tick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
             method<void>(t.physics, 0x80, t.definition, unsigned{0x401});
             if (!field<Ptr>(t.physics, 0x30) || !field<Ptr>(t.physics, 0x200))
                 continue;
-            call<void>(0x85f300, t.physics);
+            call<void>(heavymp_rva(0x85f300), t.physics);
             prepareRemoteBody(field<Ptr>(t.physics, 0x30));
             prepareRemoteBody(field<Ptr>(t.physics, 0x1278));
             field<unsigned char>(t.physics, 0x25b) = 0;
             disableBodies(t.physics);
             const Placement pose = placement(peer);
             method<void>(t.physics, 0x110, &pose);
-            call<void>(0x47db20, world, t.physics);
+            call<void>(heavymp_rva(0x47db20), world, t.physics);
             t.attached = true;
             log("[HeavyMP native] ETS2 tractor attached to current world; visual verification required.");
         }
@@ -1120,7 +1119,7 @@ void tickTrailers(const HeavyMpNativePeer* owners, unsigned ownerCount, bool act
     }
     const auto* peers = segments.data();
     const unsigned count = static_cast<unsigned>(segments.size());
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (ownerThread != GetCurrentThreadId())
         return;
     for (auto& t : trailers) {
@@ -1165,7 +1164,7 @@ void tickTrailers(const HeavyMpNativePeer* owners, unsigned ownerCount, bool act
             }
             if (!t.definition)
                 continue;
-            t.physics = factory(0x1e4e2a0);
+            t.physics = factory(heavymp_rva(0x1e4e2a0));
             if (!t.physics) {
                 release(t.definition);
                 continue;
@@ -1203,14 +1202,14 @@ void tickTrailers(const HeavyMpNativePeer* owners, unsigned ownerCount, bool act
             method<void>(t.physics, 0x80, t.definition, unsigned{0x40a});
             if (!field<Ptr>(t.physics, 0x30) || !field<Ptr>(t.physics, 0x200))
                 continue;
-            call<void>(0x85f300, t.physics);
+            call<void>(heavymp_rva(0x85f300), t.physics);
             prepareRemoteBody(field<Ptr>(t.physics, 0x30));
             // No physical coupling is created: remote SDK placement supplies articulation.
             method<void>(t.physics, 0x328, Ptr{0});
             disableBodies(t.physics, true);
             const auto pose = placement(peer);
             method<void>(t.physics, 0x110, &pose);
-            call<void>(0x47db20, world, t.physics);
+            call<void>(heavymp_rva(0x47db20), world, t.physics);
             t.attached = true;
             log("[HeavyMP trailer] Native single trailer attached; visual verification required.");
         }
@@ -1243,7 +1242,7 @@ bool guardedTick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
 bool wheelPhase(Ptr localPhysics, Ptr* currentWorld) {
     if (!enabled || faulted)
         return false;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x3268))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
@@ -1326,7 +1325,7 @@ bool guardedTrailerSubmit(Truck* t) {
 void submitTractors(Ptr actor) {
     if (!enabled || faulted || !ownerThread || ownerThread != GetCurrentThreadId())
         return;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x31b8) || field<Ptr>(world, 0x31b0) != actor)
         return;
     processRepair(actor);
@@ -1402,7 +1401,7 @@ bool drawTractorParts(Ptr physics, Ptr context) {
 void drawTractors(Ptr actor, Ptr context) {
     if (!enabled || faulted)
         return;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!actor || !readable(world, 0x35bc) || field<Ptr>(world, 0x31b0) != actor ||
         field<unsigned>(world, 0x35b8) != 0)
         return;
@@ -1418,7 +1417,7 @@ void drawTractors(Ptr actor, Ptr context) {
                 continue;
             const Ptr table = field<Ptr>(t.physics, 0);
             if (!readable(table, 0x308) ||
-                field<Ptr>(table, 0x300) != engine + (t.trailer ? 0x62d080 : 0x63bde0))
+                field<Ptr>(table, 0x300) != engine + (t.trailer ? heavymp_rva(0x62d080) : heavymp_rva(0x63bde0)))
                 continue;
             const auto modelCount = field<std::size_t>(t.physics, 0x168);
             if (!modelCount || modelCount > 256 || !readable(field<Ptr>(t.physics, 0x160), modelCount * 8))
@@ -1504,7 +1503,7 @@ void worldShadowPhase(Ptr world, Ptr context, WorldDraw original) {
     __try {
         original(world, context);
         if (!shadowSubmitted && shadowReady && !shadowFault && enabled && !faulted &&
-            world == field<Ptr>(engine, 0x3717168) && readable(context, 0xa4) && readable(world, 0x35bc) &&
+            world == field<Ptr>(engine, heavymp_rva(0x3717168)) && readable(context, 0xa4) && readable(world, 0x35bc) &&
             field<unsigned>(world, 0x35b8) == 0) {
             const auto mask = field<std::uint64_t>(context, 0x18);
             if (mask & (shadowPass | sunShadowPasses)) {
@@ -1534,12 +1533,12 @@ void worldDrawShadow(Ptr world, Ptr context) {
 bool attachShadows() {
     // Optional pass hooks also cover shadows when the user's own truck is
     // excluded. Failure never prevents the established colour renderer.
-    if (field<std::uint64_t>(engine, 0x4dfaf0) != 0x83485708245c8948ULL ||
-        field<std::uint64_t>(engine, 0x4dfb80) != 0x83485708245c8948ULL ||
-        field<std::uint64_t>(engine, 0x1617f30) != 0x74894808245c8948ULL ||
-        field<std::uint64_t>(engine, 0x1617ef0) != 0x8b4820ec83485340ULL)
+    if (field<std::uint64_t>(engine, heavymp_rva(0x4dfaf0)) != 0x83485708245c8948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x4dfb80)) != 0x83485708245c8948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x1617f30)) != 0x74894808245c8948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x1617ef0)) != 0x8b4820ec83485340ULL)
         return false;
-    constexpr Ptr rvas[] = {0x4dfaf0, 0x4dfb80};
+    const Ptr rvas[] = {heavymp_rva(0x4dfaf0), heavymp_rva(0x4dfb80)};
     void* callbacks[] = {reinterpret_cast<void*>(&worldDrawNormal),
                          reinterpret_cast<void*>(&worldDrawShadow)};
     bool good = true;
@@ -1564,19 +1563,19 @@ bool attachShadows() {
 bool attachGeometrySubmission() {
     // In addition to the disk fingerprint, refuse an entry already patched by
     // another plugin; the callback ABI is verified only for this exact function.
-    if (field<std::uint64_t>(engine, 0x5d8860) != 0x57565518245c8948ULL ||
-        field<std::uint64_t>(engine, 0x7844b0) != 0x8348572024748948ULL ||
-        field<std::uint64_t>(engine, 0x856f20) != 0x5641544156535540ULL)
+    if (field<std::uint64_t>(engine, heavymp_rva(0x5d8860)) != 0x57565518245c8948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x7844b0)) != 0x8348572024748948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x856f20)) != 0x5641544156535540ULL)
         return false;
     const auto status = MH_Initialize();
     if (status != MH_OK && status != MH_ERROR_ALREADY_INITIALIZED)
         return false;
-    actorUpdateAddress = reinterpret_cast<void*>(engine + 0x5d8860);
+    actorUpdateAddress = reinterpret_cast<void*>(engine + heavymp_rva(0x5d8860));
     if (!originalActorUpdate && MH_CreateHook(actorUpdateAddress, reinterpret_cast<void*>(&actorUpdate),
                                               reinterpret_cast<void**>(&originalActorUpdate)) != MH_OK)
         return false;
-    actorDrawAddress = reinterpret_cast<void*>(engine + 0x7844b0);
-    wheelUpdateAddress = reinterpret_cast<void*>(engine + 0x856f20);
+    actorDrawAddress = reinterpret_cast<void*>(engine + heavymp_rva(0x7844b0));
+    wheelUpdateAddress = reinterpret_cast<void*>(engine + heavymp_rva(0x856f20));
     if (!originalActorDraw && MH_CreateHook(actorDrawAddress, reinterpret_cast<void*>(&actorDraw),
                                             reinterpret_cast<void**>(&originalActorDraw)) != MH_OK)
         return false;
@@ -1631,13 +1630,13 @@ bool heavymp_native_start(scs_log_t logFunction) {
         log("[HeavyMP native] Executable fingerprint unsupported; native bridge inactive.");
         return false;
     }
-    if (field<Ptr>(engine, 0x1e524f8) != engine + 0x838e30 ||
-        field<Ptr>(engine, 0x1e57ce8) != engine + 0x974fc0 ||
-        field<Ptr>(engine, 0x2334908 + 0x60) != engine + 0x84fa10 ||
-        field<Ptr>(engine, 0x2334908 + 0x110) != engine + 0x6421d0 ||
-        field<Ptr>(engine, 0x2334908 + 0xa0) != engine + 0x63b7e0 ||
-        field<Ptr>(engine, 0x2334908 + 0xa8) != engine + 0x976830 ||
-        field<Ptr>(engine, 0x2334908 + 0x300) != engine + 0x63bde0) {
+    if (field<Ptr>(engine, heavymp_rva(0x1e524f8)) != engine + heavymp_rva(0x838e30) ||
+        field<Ptr>(engine, heavymp_rva(0x1e57ce8)) != engine + heavymp_rva(0x974fc0) ||
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0x60) != engine + heavymp_rva(0x84fa10) ||
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0x110) != engine + heavymp_rva(0x6421d0) ||
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0xa0) != engine + heavymp_rva(0x63b7e0) ||
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0xa8) != engine + heavymp_rva(0x976830) ||
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0x300) != engine + heavymp_rva(0x63bde0)) {
         log("[HeavyMP native] Engine entry points changed by another plugin; native bridge inactive.");
         return false;
     }
@@ -1645,16 +1644,16 @@ bool heavymp_native_start(scs_log_t logFunction) {
         log("[HeavyMP native 0.6.0] Actor update/draw entry unavailable; native bridge inactive.");
         return false;
     }
-    collisionApiReady = field<Ptr>(engine, 0x24a11e8 + 8) == engine + 0x1674490 &&
-                        field<Ptr>(engine, 0x24a11e8 + 16) == engine + 0x1674500;
+    collisionApiReady = field<Ptr>(engine, heavymp_rva(0x24a11e8) + 8) == engine + heavymp_rva(0x1674490) &&
+                        field<Ptr>(engine, heavymp_rva(0x24a11e8) + 16) == engine + heavymp_rva(0x1674500);
     log(collisionApiReady ? "[HeavyMP collisions] Native contact API verified; awaiting server policy."
                           : "[HeavyMP collisions] Contact API mismatch; keeping ghost mode.");
     constexpr unsigned char ghostSignature[] = {0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18};
     tractorCollisionApiReady =
-        collisionApiReady && field<Ptr>(engine, 0x24a11e8 + 0x30) == engine + 0x168bac0 &&
-        field<Ptr>(engine, 0x24a11e8 + 0xd8) == engine + 0x1674630 &&
-        field<Ptr>(engine, 0x2334908 + 0x198) == engine + 0x63edb0 &&
-        !memcmp(reinterpret_cast<void*>(engine + 0x63edb0), ghostSignature, sizeof(ghostSignature));
+        collisionApiReady && field<Ptr>(engine, heavymp_rva(0x24a11e8) + 0x30) == engine + heavymp_rva(0x168bac0) &&
+        field<Ptr>(engine, heavymp_rva(0x24a11e8) + 0xd8) == engine + heavymp_rva(0x1674630) &&
+        field<Ptr>(engine, heavymp_rva(0x2334908) + 0x198) == engine + heavymp_rva(0x63edb0) &&
+        !memcmp(reinterpret_cast<void*>(engine + heavymp_rva(0x63edb0)), ghostSignature, sizeof(ghostSignature));
     log(tractorCollisionApiReady ? "[HeavyMP collisions] Tractor native ghost API verified: chassis and "
                                    "cabin contacts controlled together."
                                  : "[HeavyMP collisions] Tractor ghost API unavailable; tractor remains "
@@ -1663,21 +1662,21 @@ bool heavymp_native_start(scs_log_t logFunction) {
         log("[HeavyMP collisions] Remote tractor/cabin contact category 8 enabled; local self-collision "
             "matrix preserved.");
     appearanceReady = true;
-    constexpr Ptr constructors[] = {0, 0x8e3470, 0xa29960, 0x9191e0, 0x8eea20, 0x8e2d20, 0xa29780};
+    const Ptr constructors[] = {0, heavymp_rva(0x8e3470), heavymp_rva(0xa29960), heavymp_rva(0x9191e0), heavymp_rva(0x8eea20), heavymp_rva(0x8e2d20), heavymp_rva(0xa29780)};
     for (unsigned kind = 1; kind <= 6; ++kind)
         if (field<Ptr>(engine, appearanceDescriptors[kind] + 8) != engine + constructors[kind])
             appearanceReady = false;
     if (!appearanceReady)
         log("[HeavyMP appearance] Accessory factory mismatch; configuration sync unavailable, motion bridge "
             "preserved.");
-    trailerReady = appearanceReady && field<Ptr>(engine, 0x1e52fc8) == engine + 0x8708d0 &&
-                   field<Ptr>(engine, 0x1e4e2a8) == engine + 0x62a670 &&
-                   field<Ptr>(engine, 0x22d6d08 + 0x300) == engine + 0x62d080 &&
-                   field<Ptr>(engine, 0x22d6d08 + 0x328) == engine + 0x62bde0;
+    trailerReady = appearanceReady && field<Ptr>(engine, heavymp_rva(0x1e52fc8)) == engine + heavymp_rva(0x8708d0) &&
+                   field<Ptr>(engine, heavymp_rva(0x1e4e2a8)) == engine + heavymp_rva(0x62a670) &&
+                   field<Ptr>(engine, heavymp_rva(0x22d6d08) + 0x300) == engine + heavymp_rva(0x62d080) &&
+                   field<Ptr>(engine, heavymp_rva(0x22d6d08) + 0x328) == engine + heavymp_rva(0x62bde0);
     trailerFault = false;
     if (!trailerReady)
         log("[HeavyMP trailer] Native trailer signatures unavailable; tractor bridge preserved.");
-    cargoReady = trailerReady && field<Ptr>(engine, 0x1e57538) == engine + 0x941580;
+    cargoReady = trailerReady && field<Ptr>(engine, heavymp_rva(0x1e57538)) == engine + heavymp_rva(0x941580);
     if (!cargoReady)
         log("[HeavyMP cargo] Cargo factory unavailable; tractor and trailer bridges preserved.");
     mapFault = false;
@@ -1718,11 +1717,11 @@ bool heavymp_native_start(scs_log_t logFunction) {
     trafficCaptured.clear();
     trafficIncoming.clear();
     trafficVisuals.clear();
-    trafficApiReady = appearanceReady && field<Ptr>(engine, 0x1e5c208) == engine + 0xa2d740 &&
-                      field<Ptr>(engine, 0x2419158 + 0x78) == engine + 0x12eb180 &&
-                      field<Ptr>(engine, 0x2419158 + 0x38) == engine + 0x12ee1e0 &&
-                      field<Ptr>(engine, 0x1e5c2b8) == engine + 0xa31d90 &&
-                      field<Ptr>(engine, 0x2419588 + 0x78) == engine + 0x12f0230;
+    trafficApiReady = appearanceReady && field<Ptr>(engine, heavymp_rva(0x1e5c208)) == engine + heavymp_rva(0xa2d740) &&
+                      field<Ptr>(engine, heavymp_rva(0x2419158) + 0x78) == engine + heavymp_rva(0x12eb180) &&
+                      field<Ptr>(engine, heavymp_rva(0x2419158) + 0x38) == engine + heavymp_rva(0x12ee1e0) &&
+                      field<Ptr>(engine, heavymp_rva(0x1e5c2b8)) == engine + heavymp_rva(0xa31d90) &&
+                      field<Ptr>(engine, heavymp_rva(0x2419588) + 0x78) == engine + heavymp_rva(0x12f0230);
     trafficColliderFault = false;
     trafficColliderReady = trafficApiReady && trafficColliderSignatures();
     log(trafficColliderReady ? "[HeavyMP traffic] AI replica collision API verified."

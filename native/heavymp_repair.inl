@@ -30,21 +30,21 @@ bool repairLocalTruck(Ptr actor) {
     __try {
         repairFailure = 1;
         const Ptr physics = field<Ptr>(actor, 0x18);
-        if (!readable(physics, 0x200) || field<Ptr>(physics, 0) != engine + 0x2334908)
+        if (!readable(physics, 0x200) || field<Ptr>(physics, 0) != engine + heavymp_rva(0x2334908))
             return false;
         repairFailure = 2;
         const Ptr damage = field<Ptr>(physics, 0x1f8);
         if (!readable(damage, 0x1b8))
             return false;
         repairFailure = 3;
-        if (field<Ptr>(damage, 0) != engine + 0x23127d0)
+        if (field<Ptr>(damage, 0) != engine + heavymp_rva(0x23127d0))
             return false;
         repairFailure = 4;
-        if (field<std::uint64_t>(engine, 0x839a80) != 0xfdb334528ec8348ULL)
+        if (field<std::uint64_t>(engine, heavymp_rva(0x839a80)) != 0xfdb334528ec8348ULL)
             return false;
         // Call the fingerprint-validated original API. PAGE_EXECUTE_WRITECOPY is a
         // valid image protection; class/signature checks replace the old protection filter.
-        call<void>(0x839a80, damage);
+        call<void>(heavymp_rva(0x839a80), damage);
         repairFailure = 5;
         for (unsigned at = 0x1a0; at <= 0x1b4; at += 4) {
             const float wear = field<float>(damage, at);

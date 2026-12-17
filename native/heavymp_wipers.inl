@@ -4,14 +4,14 @@ bool wiperReady = false;
 bool readLocalWipers(float* phase, float* rear, unsigned* mode) {
     if (!phase || !rear || !mode || !enabled || faulted)
         return false;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x31b8))
         return false;
     const Ptr actor = field<Ptr>(world, 0x31b0);
     if (!readable(actor, 0x26c))
         return false;
     const Ptr physics = field<Ptr>(actor, 0x18);
-    if (!readable(physics, 0xfe8) || field<Ptr>(physics, 0) != engine + 0x2334908 ||
+    if (!readable(physics, 0xfe8) || field<Ptr>(physics, 0) != engine + heavymp_rva(0x2334908) ||
         field<int>(actor, 0x224) < 0)
         return false;
     const float p = field<float>(actor, 0x264), r = field<float>(actor, 0x268);
@@ -35,7 +35,7 @@ void updateWipers(Truck& t) {
         !readable(t.physics, 0x1058))
         return;
     const Ptr model = field<Ptr>(t.physics, 0xfe0);
-    if (!readable(model, 0x220) || field<Ptr>(model, 0) != engine + 0x2494ff8)
+    if (!readable(model, 0x220) || field<Ptr>(model, 0) != engine + heavymp_rva(0x2494ff8))
         return;
     if (t.wiperModel != model) {
         t.wiperModel = model;
@@ -48,13 +48,13 @@ void updateWipers(Truck& t) {
         if (t.wiperAt && now - t.wiperAt < 500)
             return;
         t.wiperAt = now;
-        const Ptr cabin = call<Ptr>(0x8e36e0, field<Ptr>(t.physics, 0x1050));
+        const Ptr cabin = call<Ptr>(heavymp_rva(0x8e36e0), field<Ptr>(t.physics, 0x1050));
         if (!readable(cabin, 0x3b0))
             return;
         const Ptr unit = field<Ptr>(t.physics, 0x1f8);
         if (!readable(unit, 0x40))
             return;
-        const Ptr interior = call<Ptr>(0x65c530, engine + 0x1e54200, field<Ptr>(unit, 0x38));
+        const Ptr interior = call<Ptr>(heavymp_rva(0x65c530), engine + heavymp_rva(0x1e54200), field<Ptr>(unit, 0x38));
         const bool uk = readable(interior, 0x1113) && field<unsigned char>(interior, 0x1112) != 0;
         const unsigned offsets[] = {uk ? 0x3a8u : 0x288u, 0x2a8u};
         for (unsigned i = 0; i < 2; ++i) {
@@ -63,10 +63,10 @@ void updateWipers(Truck& t) {
             const Ptr path = cabin + offsets[i], text = field<Ptr>(path, 0);
             if (!readable(text, 1) || !field<char>(text, 0))
                 continue;
-            const Ptr resource = call<Ptr>(0x1610e40, path);
+            const Ptr resource = call<Ptr>(heavymp_rva(0x1610e40), path);
             if (!resource)
                 return;
-            const unsigned index = call<unsigned>(0x1613300, model, resource, static_cast<unsigned char>(0),
+            const unsigned index = call<unsigned>(heavymp_rva(0x1613300), model, resource, static_cast<unsigned char>(0),
                                                   unsigned{0x10}, unsigned{0});
             if (index == 0xffffffffu || index >= 64)
                 return;
@@ -81,7 +81,7 @@ void updateWipers(Truck& t) {
             if (index >= field<size_t>(model, 0x218))
                 continue;
             // RCX is unused, RDX addresses the model pointer, R8=index, XMM3=phase.
-            call<void>(0x643990, Ptr{0}, t.physics + 0xfe0, index, phases[i]);
+            call<void>(heavymp_rva(0x643990), Ptr{0}, t.physics + 0xfe0, index, phases[i]);
             if (!t.wiperLogged) {
                 t.wiperLogged = true;
                 log("[HeavyMP wipers] Original exterior PMA bound; remote cycle position applied.");
@@ -97,7 +97,7 @@ void guardedWipers(Truck& t) {
     }
 }
 bool validateWipers() {
-    return field<unsigned>(engine, 0x643990) == 0x245c8948u &&
-           field<unsigned>(engine, 0x1610e40) == 0x38ec8348u &&
-           field<unsigned>(engine, 0x1613300) == 0x245c8948u;
+    return field<unsigned>(engine, heavymp_rva(0x643990)) == 0x245c8948u &&
+           field<unsigned>(engine, heavymp_rva(0x1610e40)) == 0x38ec8348u &&
+           field<unsigned>(engine, heavymp_rva(0x1613300)) == 0x245c8948u;
 }

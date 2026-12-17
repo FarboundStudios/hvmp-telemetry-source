@@ -134,7 +134,7 @@ void setRoomWeather(Ptr economy, int target, char instant) {
 void environmentTick() {
     if (!environmentReady || environmentFault)
         return;
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     Ptr economy = 0;
     if (readable(world, 0x31b8) && field<Ptr>(world, 0x31b0))
         economy = field<Ptr>(world, 0x998);
@@ -187,7 +187,7 @@ void guardedEnvironmentTick() {
     }
 }
 bool attachEnvironment() {
-    constexpr Ptr rvas[] = {0x4e76e0, 0x53b180, 0x4fc490, 0x4ed9c0, 0x4f14f0};
+    const Ptr rvas[] = {heavymp_rva(0x4e76e0), heavymp_rva(0x53b180), heavymp_rva(0x4fc490), heavymp_rva(0x4ed9c0), heavymp_rva(0x4f14f0)};
     constexpr unsigned char entries[][8] = {{0x40, 0x53, 0x48, 0x83, 0xec, 0x20, 0x48, 0x8b},
                                             {0x44, 0x8b, 0xc1, 0x48, 0x8b, 0x0d, 0xc6, 0xa0},
                                             {0x48, 0x89, 0x5c, 0x24, 0x18, 0x48, 0x89, 0x7c},

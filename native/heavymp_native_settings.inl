@@ -59,16 +59,16 @@ Ptr nativeSettingsScreenLookup(const char** name) {
     // reflected unit offsets are not the layout of this returned interface.
     const char* templateName = "options.gfx";
     const auto source = originalScreenLookup(&templateName);
-    if (!source || *reinterpret_cast<Ptr*>(source) != menuEngine + 0x22a87a0)
+    if (!source || *reinterpret_cast<Ptr*>(source) != menuEngine + heavymp_rva(0x22a87a0))
         return 0;
     using Clone = Ptr (*)(Ptr);
-    const auto clone = reinterpret_cast<Clone>(menuEngine + 0x512190)(source);
+    const auto clone = reinterpret_cast<Clone>(menuEngine + heavymp_rva(0x512190))(source);
     if (!clone)
         return 0;
     InterlockedIncrement(reinterpret_cast<LONG*>(clone + 8));
     InterlockedOr(reinterpret_cast<LONG*>(clone + 8), 0x20000000);
     using Assign = Ptr (*)(Ptr, const char**);
-    const auto assign = reinterpret_cast<Assign>(menuEngine + 0xf6360);
+    const auto assign = reinterpret_cast<Assign>(menuEngine + heavymp_rva(0xf6360));
     const char* overviewName = "options.overview";
     const auto overview = originalScreenLookup(&overviewName);
     if (!overview)
@@ -76,8 +76,8 @@ Ptr nativeSettingsScreenLookup(const char** name) {
     // Copy the native overview's string fields with the engine's own string
     // assignment. This preserves its actual localized label and icon verbatim.
     for (unsigned offset = 0x10; offset < 0x118; offset += 8) {
-        if (*reinterpret_cast<Ptr*>(overview + offset) != menuEngine + 0x22238b0 ||
-            *reinterpret_cast<Ptr*>(clone + offset) != menuEngine + 0x22238b0)
+        if (*reinterpret_cast<Ptr*>(overview + offset) != menuEngine + heavymp_rva(0x22238b0) ||
+            *reinterpret_cast<Ptr*>(clone + offset) != menuEngine + heavymp_rva(0x22238b0))
             continue;
         const char* value = *reinterpret_cast<const char**>(overview + offset + 8);
         assign(clone + offset, &value);
@@ -87,11 +87,11 @@ Ptr nativeSettingsScreenLookup(const char** name) {
     // reflection offset. Restrict probes to native string arrays in the unit.
     for (unsigned offset = 0x100; offset <= 0x190; offset += 8) {
         const auto array = clone + offset;
-        if (*reinterpret_cast<Ptr*>(array) != menuEngine + 0x2227e50 ||
+        if (*reinterpret_cast<Ptr*>(array) != menuEngine + heavymp_rva(0x2227e50) ||
             *reinterpret_cast<size_t*>(array + 0x10) != 1)
             continue;
         const auto element = *reinterpret_cast<Ptr*>(array + 8);
-        if (!element || *reinterpret_cast<Ptr*>(element) != menuEngine + 0x22238b0)
+        if (!element || *reinterpret_cast<Ptr*>(element) != menuEngine + heavymp_rva(0x22238b0))
             continue;
         const char* current = *reinterpret_cast<const char**>(element + 8);
         if (!current || strcmp(current, "/ui/options/display.sii"))
@@ -169,7 +169,7 @@ void setNativePreferenceText(Ptr root, unsigned id, const char* value) {
     if (!control)
         return;
     using Text = void (*)(Ptr, const char**, bool);
-    reinterpret_cast<Text>(menuEngine + 0x3acc30)(control, &value, true);
+    reinterpret_cast<Text>(menuEngine + heavymp_rva(0x3acc30))(control, &value, true);
 }
 void refreshNativePreferences(Ptr handler, bool force = false) {
     const auto root = nativePreferencesRoot(handler);

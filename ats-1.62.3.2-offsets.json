@@ -1,0 +1,1189 @@
+{
+ "ets2": {
+  "version": "1.62.4.2",
+  "sha256": "a94f930a4321ec4f1e984e4550b72667af50e8ae0a0cb9057c22dfa69755c485"
+ },
+ "ats": {
+  "version": "1.62.3.2",
+  "sha256": "5b464cd13bfe4a1602de1bb9fdad8ef23f2b7a371ae48e9bfcb3634f326291c0"
+ },
+ "method": "masked-byte hash of every .pdata function (rip-relative displacements and rel32 branch targets wildcarded), unique matches propagated through the call graph; data addresses from rip-relative operands of matched instructions. Not yet verified in game.",
+ "resolved": {
+  "0x10ffff": {
+   "ats": "0x110ccf",
+   "how": "in-func+10f",
+   "section": ".text",
+   "first_use": "heavymp_appearance.h:61"
+  },
+  "0x50d1b0": {
+   "ats": "0x50def0",
+   "how": "in-func+7a",
+   "section": ".text",
+   "first_use": "heavymp_camera.inl:2"
+  },
+  "0x37171d0": {
+   "ats": "0x371df28",
+   "how": "vote [('0x371df28', 1067)]",
+   "section": ".data",
+   "first_use": "heavymp_camera.inl:8"
+  },
+  "0x3717168": {
+   "ats": "0x371dec0",
+   "how": "vote [('0x371dec0', 3537)]",
+   "section": ".data",
+   "first_use": "heavymp_car_engine.inl:46"
+  },
+  "0x6ae630": {
+   "ats": "0x6af370",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:75"
+  },
+  "0x1ca569d": {
+   "ats": "0x1ca621d",
+   "how": "in-func+e7",
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:87"
+  },
+  "0x6aa020": {
+   "ats": "0x6aad60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:90"
+  },
+  "0x6aa090": {
+   "ats": "0x6aadd0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:92"
+  },
+  "0xae2d20": {
+   "ats": "0xae3a60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:94"
+  },
+  "0x22e3458": {
+   "ats": "0x22e47f0",
+   "how": "vote [('0x22e47f0', 48)]",
+   "section": ".rdata",
+   "first_use": "heavymp_car_engine.inl:128"
+  },
+  "0x111820": {
+   "ats": "0x1124f0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_content.cpp:289"
+  },
+  "0x156db0": {
+   "ats": "0x157a80",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_content.cpp:290"
+  },
+  "0x15d1b0": {
+   "ats": "0x15de80",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_content.cpp:291"
+  },
+  "0x114a30": {
+   "ats": "0x115700",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_content.cpp:292"
+  },
+  "0x1084886": {
+   "ats": "0x1085406",
+   "how": "in-func+2b7",
+   "section": ".text",
+   "first_use": "heavymp_dealer.inl:12"
+  },
+  "0x2e42958": {
+   "ats": "0x2e496b8",
+   "how": "vote [('0x2e496b8', 11)]",
+   "section": ".data",
+   "first_use": "heavymp_dealer.inl:13"
+  },
+  "0x51e330": {
+   "ats": "0x51f070",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dealer.inl:67"
+  },
+  "0xf6360": {
+   "ats": "0xf7030",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dealer.inl:74"
+  },
+  "0x2e64890": {
+   "ats": "0x2e6b5f0",
+   "how": "vote [('0x2e6b5f0', 3)]",
+   "section": ".data",
+   "first_use": "heavymp_devtools.h:14"
+  },
+  "0x36ac400": {
+   "ats": "0x36b3160",
+   "how": "vote [('0x36b3160', 62)]",
+   "section": ".data",
+   "first_use": "heavymp_devtools.h:14"
+  },
+  "0x326b50": {
+   "ats": "0x327820",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_devtools.h:14"
+  },
+  "0x326cc0": {
+   "ats": "0x327990",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_devtools.h:15"
+  },
+  "0x22238b0": {
+   "ats": "0x2224b50",
+   "how": "vote [('0x2224b50', 5813)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:46"
+  },
+  "0x12dae0": {
+   "ats": "0x12e7b0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dispatch_live.inl:48"
+  },
+  "0x2287488": {
+   "ats": "0x2288810",
+   "how": "vote [('0x2288810', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:57"
+  },
+  "0x22eb4e8": {
+   "ats": "0x22ec868",
+   "how": "vote [('0x22ec868', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:69"
+  },
+  "0x30ae520": {
+   "ats": "0x30b5280",
+   "how": "vote [('0x30b5280', 10)]",
+   "section": ".data",
+   "first_use": "heavymp_dispatch_live.inl:88"
+  },
+  "0x30acaa0": {
+   "ats": "0x30b3800",
+   "how": "vote [('0x30b3800', 931)]",
+   "section": ".data",
+   "first_use": "heavymp_dispatch_live.inl:105"
+  },
+  "0x229f558": {
+   "ats": "0x22a0898",
+   "how": "vote [('0x22a0898', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:106"
+  },
+  "0x23023b8": {
+   "ats": "0x2303728",
+   "how": "vote [('0x2303728', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:116"
+  },
+  "0x789590": {
+   "ats": "0x78a2d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dispatch_live.inl:134"
+  },
+  "0x789e90": {
+   "ats": "0x78abd0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dispatch_live.inl:135"
+  },
+  "0x4ab8e0": {
+   "ats": "0x4ac610",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dispatch_live.inl:188"
+  },
+  "0x3bd500": {
+   "ats": "0x3be1d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_dispatch_live.inl:190"
+  },
+  "0x23513e0": {
+   "ats": "0x23526b0",
+   "how": "vote [('0x23526b0', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:205"
+  },
+  "0x2354310": {
+   "ats": "0x23555e0",
+   "how": "vote [('0x23555e0', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:266"
+  },
+  "0x2354380": {
+   "ats": "0x2355650",
+   "how": "vote [('0x2355650', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_dispatch_live.inl:297"
+  },
+  "0x2247580": {
+   "ats": "0x2248848",
+   "how": "vote [('0x2248848', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_driving_native.inl:40"
+  },
+  "0x1f9800": {
+   "ats": "0x1fa4d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_driving_native.inl:66"
+  },
+  "0x1f9470": {
+   "ats": "0x1fa140",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_driving_native.inl:69"
+  },
+  "0x18fece": {
+   "ats": "0x190b9e",
+   "how": "in-func+10",
+   "section": ".text",
+   "first_use": "heavymp_engine_audio.inl:3"
+  },
+  "0x54b76d": {
+   "ats": "0x54c4ad",
+   "how": "in-func+8d",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:42"
+  },
+  "0x87984e": {
+   "ats": "0x87a58e",
+   "how": "in-func+2b",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:43"
+  },
+  "0xf15b54": {
+   "ats": "0xf16864",
+   "how": "in-func+25",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:44"
+  },
+  "0x1130cd7": {
+   "ats": "0x1131857",
+   "how": "in-func+a7",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:45"
+  },
+  "0x123afa5": {
+   "ats": "0x123bb25",
+   "how": "in-func+45",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:46"
+  },
+  "0x123b006": {
+   "ats": "0x123bb86",
+   "how": "in-func+36",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:47"
+  },
+  "0x13a2b26": {
+   "ats": "0x13a36a6",
+   "how": "in-func+15",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:48"
+  },
+  "0x4e76e0": {
+   "ats": "0x4e8420",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:190"
+  },
+  "0x4fc490": {
+   "ats": "0x4fd1d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:190"
+  },
+  "0x4f14f0": {
+   "ats": "0x4f2230",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:190"
+  },
+  "0x2494ff8": {
+   "ats": "0x2496470",
+   "how": "vote [('0x2496470', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_escort_panel.inl:16"
+  },
+  "0x1610e40": {
+   "ats": "0x16119c0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_escort_panel.inl:28"
+  },
+  "0x1613300": {
+   "ats": "0x1613e80",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_escort_panel.inl:31"
+  },
+  "0x643990": {
+   "ats": "0x6446d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_escort_panel.inl:41"
+  },
+  "0x2334908": {
+   "ats": "0x2335c40",
+   "how": "vote [('0x2335c40', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_escort_panel.inl:55"
+  },
+  "0x8e36e0": {
+   "ats": "0x8e4420",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_horns.inl:38"
+  },
+  "0x1e5bda0": {
+   "ats": "0x1e5d070",
+   "how": "vote [('0x1e5d070', 8)]",
+   "section": ".rdata",
+   "first_use": "heavymp_horns.inl:40"
+  },
+  "0x95ba00": {
+   "ats": "0x95c740",
+   "how": "in-func+58",
+   "section": ".text",
+   "first_use": "heavymp_horns.inl:114"
+  },
+  "0x877510": {
+   "ats": "0x878250",
+   "how": "in-func+370",
+   "section": ".text",
+   "first_use": "heavymp_horns.inl:137"
+  },
+  "0x95c210": {
+   "ats": "0x95cf50",
+   "how": "in-func+70",
+   "section": ".text",
+   "first_use": "heavymp_horns.inl:138"
+  },
+  "0x622fa0": {
+   "ats": "0x623ce0",
+   "how": "in-func+96",
+   "section": ".text",
+   "first_use": "heavymp_hud.inl:51"
+  },
+  "0x6232e0": {
+   "ats": "0x624020",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_hud.inl:53"
+  },
+  "0x27969e8": {
+   "ats": "0x279d748",
+   "how": "vote [('0x279d748', 3238)]",
+   "section": ".data",
+   "first_use": "heavymp_hud.inl:54"
+  },
+  "0x622ed0": {
+   "ats": "0x623c10",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_hud.inl:90"
+  },
+  "0x513230": {
+   "ats": "0x513f70",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:116"
+  },
+  "0x380840": {
+   "ats": "0x381510",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:118"
+  },
+  "0x3807a0": {
+   "ats": "0x381470",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:120"
+  },
+  "0x1084550": {
+   "ats": "0x10850d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:122"
+  },
+  "0x1560d30": {
+   "ats": "0x15618b0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:124"
+  },
+  "0x3acc30": {
+   "ats": "0x3ad900",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:132"
+  },
+  "0x38f210": {
+   "ats": "0x38fee0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_menu_policy.inl:137"
+  },
+  "0x2796ae8": {
+   "ats": "0x279d848",
+   "how": "vote [('0x279d848', 2572)]",
+   "section": ".data",
+   "first_use": "heavymp_native.cpp:203"
+  },
+  "0x36e6e98": {
+   "ats": "0x36edbf8",
+   "how": "vote [('0x36edbf8', 1298)]",
+   "section": ".data",
+   "first_use": "heavymp_native.cpp:206"
+  },
+  "0xff360": {
+   "ats": "0x100030",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:222"
+  },
+  "0x1e524f0": {
+   "ats": "0x1e537c0",
+   "how": "vote [('0x1e537c0', 31)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:258"
+  },
+  "0x1e55250": {
+   "ats": "0x1e56520",
+   "how": "vote [('0x1e56520', 17)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:262"
+  },
+  "0x1e56150": {
+   "ats": "0x1e57430",
+   "how": "vote [('0x1e57430', 52)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:262"
+  },
+  "0x1e55530": {
+   "ats": "0x1e56800",
+   "how": "vote [('0x1e56800', 41)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:262"
+  },
+  "0x1e5bcb0": {
+   "ats": "0x1e5cf80",
+   "how": "vote [('0x1e5cf80', 18)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:287"
+  },
+  "0x1e55200": {
+   "ats": "0x1e564d0",
+   "how": "vote [('0x1e564d0', 50)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:288"
+  },
+  "0x1e5bc60": {
+   "ats": "0x1e5cf30",
+   "how": "vote [('0x1e5cf30', 5)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:288"
+  },
+  "0x1e57530": {
+   "ats": "0x1e58800",
+   "how": "vote [('0x1e58800', 19)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:288"
+  },
+  "0x2323830": {
+   "ats": "0x2324ba0",
+   "how": "vote [('0x2324ba0', 7)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:289"
+  },
+  "0x2350c30": {
+   "ats": "0x2351f08",
+   "how": "vote [('0x2351f08', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:289"
+  },
+  "0x232a4f0": {
+   "ats": "0x232b858",
+   "how": "vote [('0x232b858', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:289"
+  },
+  "0x2324178": {
+   "ats": "0x23254f8",
+   "how": "vote [('0x23254f8', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:290"
+  },
+  "0x2323768": {
+   "ats": "0x2324ad8",
+   "how": "vote [('0x2324ad8', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:290"
+  },
+  "0x2350b78": {
+   "ats": "0x2351e50",
+   "how": "vote [('0x2351e50', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:290"
+  },
+  "0x2330e28": {
+   "ats": "0x2332190",
+   "how": "vote [('0x2332190', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:290"
+  },
+  "0x222eac8": {
+   "ats": "0x222fd48",
+   "how": "vote [('0x222fd48', 56)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:337"
+  },
+  "0x12e330": {
+   "ats": "0x12f000",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:338"
+  },
+  "0x1e52fc0": {
+   "ats": "0x1e54290",
+   "how": "vote [('0x1e54290', 19)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:429"
+  },
+  "0x2317a80": {
+   "ats": "0x2318df8",
+   "how": "vote [('0x2318df8', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:511"
+  },
+  "0x23127d0": {
+   "ats": "0x2313b38",
+   "how": "vote [('0x2313b38', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:511"
+  },
+  "0x22d6d08": {
+   "ats": "0x22d80b0",
+   "how": "vote [('0x22d80b0', 3)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:599"
+  },
+  "0x8e69a0": {
+   "ats": "0x8e76e0",
+   "how": "in-func+29d",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:670"
+  },
+  "0x1673d40": {
+   "ats": "0x16a37a0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:782"
+  },
+  "0x863e80": {
+   "ats": "0x864bc0",
+   "how": "in-func+36",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:814"
+  },
+  "0x24a11e8": {
+   "ats": "0x24a82b8",
+   "how": "vote [('0x24a82b8', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:844"
+  },
+  "0x47dbc0": {
+   "ats": "0x47e8f0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:964"
+  },
+  "0x1e57ce0": {
+   "ats": "0x1e58fb0",
+   "how": "vote [('0x1e58fb0', 6)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1029"
+  },
+  "0x85f300": {
+   "ats": "0x860040",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1087"
+  },
+  "0x47db20": {
+   "ats": "0x47e850",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1094"
+  },
+  "0x1e4e2a0": {
+   "ats": "0x1e4f570",
+   "how": "vote [('0x1e4f570', 6)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1168"
+  },
+  "0x481040": {
+   "ats": "0x481d70",
+   "how": "in-func+78",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1252"
+  },
+  "0x62d080": {
+   "ats": "0x62ddc0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1421"
+  },
+  "0x63bde0": {
+   "ats": "0x63cb20",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1421"
+  },
+  "0x16b762": {
+   "ats": "0x16c432",
+   "how": "in-func+3b",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1433"
+  },
+  "0x4dfaf0": {
+   "ats": "0x4e0830",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1537"
+  },
+  "0x4dfb80": {
+   "ats": "0x4e08c0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1538"
+  },
+  "0x1617f30": {
+   "ats": "0x1618ab0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1539"
+  },
+  "0x1617ef0": {
+   "ats": "0x1618a70",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1540"
+  },
+  "0x5d8860": {
+   "ats": "0x5d95a0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1567"
+  },
+  "0x7844b0": {
+   "ats": "0x7851f0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1568"
+  },
+  "0x856f20": {
+   "ats": "0x857c60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1569"
+  },
+  "0x1e524f8": {
+   "ats": "0x1e537c8",
+   "how": "base 1e524f0+8 votes [31]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1634"
+  },
+  "0x838e30": {
+   "ats": "0x839b70",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1634"
+  },
+  "0x1e57ce8": {
+   "ats": "0x1e58fb8",
+   "how": "base 1e57ce0+8 votes [6]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1635"
+  },
+  "0x974fc0": {
+   "ats": "0x975d00",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1635"
+  },
+  "0x84fa10": {
+   "ats": "0x850750",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1636"
+  },
+  "0x6421d0": {
+   "ats": "0x642f10",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1637"
+  },
+  "0x63b7e0": {
+   "ats": "0x63c520",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1638"
+  },
+  "0x976830": {
+   "ats": "0x977570",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1639"
+  },
+  "0x1674490": {
+   "ats": "0x16a3ef0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1648"
+  },
+  "0x1674500": {
+   "ats": "0x16a3f60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1649"
+  },
+  "0x168bac0": {
+   "ats": "0x16bb520",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1654"
+  },
+  "0x1674630": {
+   "ats": "0x16a4090",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1655"
+  },
+  "0x63edb0": {
+   "ats": "0x63faf0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1656"
+  },
+  "0x8e3470": {
+   "ats": "0x8e41b0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0xa29960": {
+   "ats": "0xa2a6a0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0x9191e0": {
+   "ats": "0x919f20",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0x8eea20": {
+   "ats": "0x8ef760",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0x8e2d20": {
+   "ats": "0x8e3a60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0xa29780": {
+   "ats": "0xa2a4c0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1666"
+  },
+  "0x1e52fc8": {
+   "ats": "0x1e54298",
+   "how": "base 1e52fc0+8 votes [19]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1673"
+  },
+  "0x8708d0": {
+   "ats": "0x871610",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1673"
+  },
+  "0x1e4e2a8": {
+   "ats": "0x1e4f578",
+   "how": "base 1e4e2a0+8 votes [6]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1674"
+  },
+  "0x62a670": {
+   "ats": "0x62b3b0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1674"
+  },
+  "0x62bde0": {
+   "ats": "0x62cb20",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1676"
+  },
+  "0x1e57538": {
+   "ats": "0x1e58808",
+   "how": "base 1e57530+8 votes [19]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1680"
+  },
+  "0x941580": {
+   "ats": "0x9422c0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1680"
+  },
+  "0x1e5c208": {
+   "ats": "0x1e5d4d8",
+   "how": "base 1e5c200+8 votes [7]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1721"
+  },
+  "0xa2d740": {
+   "ats": "0xa2e480",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1721"
+  },
+  "0x2419158": {
+   "ats": "0x241a390",
+   "how": "vote [('0x241a390', 1)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1722"
+  },
+  "0x12eb180": {
+   "ats": "0x12ebd00",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1722"
+  },
+  "0x12ee1e0": {
+   "ats": "0x12eed60",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1723"
+  },
+  "0x1e5c2b8": {
+   "ats": "0x1e5d5d8",
+   "how": "base 1e5c2b0+8 votes [7]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1724"
+  },
+  "0xa31d90": {
+   "ats": "0xa32ad0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1724"
+  },
+  "0x2419588": {
+   "ats": "0x241a798",
+   "how": "vote [('0x241a798', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:1725"
+  },
+  "0x12f0230": {
+   "ats": "0x12f0db0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1725"
+  },
+  "0x22a87a0": {
+   "ats": "0x22a9ab0",
+   "how": "vote [('0x22a9ab0', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native_settings.inl:62"
+  },
+  "0x512190": {
+   "ats": "0x512ed0",
+   "how": "in-func+4e",
+   "section": ".text",
+   "first_use": "heavymp_native_settings.inl:65"
+  },
+  "0x2227e50": {
+   "ats": "0x22290f0",
+   "how": "vote [('0x22290f0', 1555)]",
+   "section": ".rdata",
+   "first_use": "heavymp_native_settings.inl:90"
+  },
+  "0x839a80": {
+   "ats": "0x83a7c0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_repair.inl:43"
+  },
+  "0x2254320": {
+   "ats": "0x2255678",
+   "how": "vote [('0x2255678', 132)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:64"
+  },
+  "0x37171b8": {
+   "ats": "0x371df10",
+   "how": "vote [('0x371df10', 602)]",
+   "section": ".data",
+   "first_use": "heavymp_traffic_capture.h:87"
+  },
+  "0x240d668": {
+   "ats": "0x240e8b0",
+   "how": "vote [('0x240e8b0', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:88"
+  },
+  "0x2412ef8": {
+   "ats": "0x2414128",
+   "how": "base 2412ea0+58 votes [2]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:104"
+  },
+  "0x2353788": {
+   "ats": "0x2354a48",
+   "how": "vote [('0x2354a48', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:108"
+  },
+  "0x2415c38": {
+   "ats": "0x2416f30",
+   "how": "vote [('0x2416f30', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:191"
+  },
+  "0x2354090": {
+   "ats": "0x2355360",
+   "how": "vote [('0x2355360', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_capture.h:194"
+  },
+  "0x24190b8": {
+   "ats": "0x241a2c8",
+   "how": "base 2419098+20 votes [1]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_collision.inl:5"
+  },
+  "0x1304da0": {
+   "ats": "0x1305920",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:58"
+  },
+  "0x12fae10": {
+   "ats": "0x12fb990",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:58"
+  },
+  "0x1689cb0": {
+   "ats": "0x16b9710",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:59"
+  },
+  "0x1689de0": {
+   "ats": "0x16b9840",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:59"
+  },
+  "0x13d1290": {
+   "ats": "0x13d1e10",
+   "how": "in-func+a0",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:60"
+  },
+  "0x6653f0": {
+   "ats": "0x666130",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:60"
+  },
+  "0x1305040": {
+   "ats": "0x1305bc0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:61"
+  },
+  "0x1305e10": {
+   "ats": "0x1306990",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:61"
+  },
+  "0x241b628": {
+   "ats": "0x241c838",
+   "how": "vote [('0x241c838', 2)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_collision.inl:65"
+  },
+  "0x1304e50": {
+   "ats": "0x13059d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:65"
+  },
+  "0x1d55408": {
+   "ats": "0x1d55f88",
+   "how": "in-func+488",
+   "section": ".text",
+   "first_use": "heavymp_traffic_collision.inl:136"
+  },
+  "0x12dffa0": {
+   "ats": "0x12e0b20",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:87"
+  },
+  "0x1e5c2b0": {
+   "ats": "0x1e5d5d0",
+   "how": "vote [('0x1e5d5d0', 7)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_runtime.inl:97"
+  },
+  "0x1e5c200": {
+   "ats": "0x1e5d4d0",
+   "how": "vote [('0x1e5d4d0', 7)]",
+   "section": ".rdata",
+   "first_use": "heavymp_traffic_runtime.inl:97"
+  },
+  "0x12efce0": {
+   "ats": "0x12f0860",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:143"
+  },
+  "0x12eab50": {
+   "ats": "0x12eb6d0",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:143"
+  },
+  "0x12c20f0": {
+   "ats": "0x12c2c70",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:150"
+  },
+  "0x12540c0": {
+   "ats": "0x1254c40",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:168"
+  },
+  "0x5e5b60": {
+   "ats": "0x5e68a0",
+   "how": "in-func+3a0",
+   "section": ".text",
+   "first_use": "heavymp_wipers.inl:2"
+  },
+  "0x643650": {
+   "ats": "0x644390",
+   "how": "in-func+c8e",
+   "section": ".text",
+   "first_use": "heavymp_wipers.inl:2"
+  },
+  "0x65c530": {
+   "ats": "0x65d270",
+   "how": "func",
+   "section": ".text",
+   "first_use": "heavymp_wipers.inl:57"
+  },
+  "0x1e54200": {
+   "ats": "0x1e554f0",
+   "how": "base 1e541d0+30 votes [59]",
+   "section": ".rdata",
+   "first_use": "heavymp_wipers.inl:57"
+  }
+ },
+ "unresolved": {
+  "0x3715018": {
+   "section": ".data",
+   "first_use": "heavymp_camera.inl:1"
+  },
+  "0xbfaa8": {
+   "section": ".text",
+   "first_use": "heavymp_car_engine.inl:87"
+  },
+  "0x2014b50": {
+   "section": ".rdata",
+   "first_use": "heavymp_career_starter.h:129"
+  },
+  "0x1f9600": {
+   "section": ".text",
+   "first_use": "heavymp_driving_native.inl:54"
+  },
+  "0x6a9ce0": {
+   "section": ".text",
+   "first_use": "heavymp_engine_audio.inl:136"
+  },
+  "0x1ef1768": {
+   "section": ".rdata",
+   "first_use": "heavymp_engine_audio.inl:137"
+  },
+  "0x3261958": {
+   "section": ".data",
+   "first_use": "heavymp_engine_audio.inl:137"
+  },
+  "0x17b1f7": {
+   "section": ".text",
+   "first_use": "heavymp_engine_audio.inl:137"
+  },
+  "0x53b180": {
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:190"
+  },
+  "0x4ed9c0": {
+   "section": ".text",
+   "first_use": "heavymp_environment.inl:190"
+  },
+  "0x1ffffff": {
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:221"
+  },
+  "0x32a4607": {
+   "section": ".data",
+   "first_use": "heavymp_native.cpp:305"
+  },
+  "0x1e2861e": {
+   "section": ".rdata",
+   "first_use": "heavymp_native.cpp:393"
+  },
+  "0x784274": {
+   "section": ".text",
+   "first_use": "heavymp_native.cpp:1433"
+  },
+  "0x10000": {
+   "section": ".text",
+   "first_use": "heavymp_traffic_capture.h:32"
+  },
+  "0xe0000": {
+   "section": ".text",
+   "first_use": "heavymp_traffic_runtime.inl:287"
+  }
+ }
+}

@@ -50,8 +50,8 @@ bool submitNativeNotice(Ptr manager, const char* text, bool official) {
         using Submit = void (*)(Ptr, const char**, unsigned, Ptr, unsigned, unsigned short);
         // 0x622fa0 is the stock transient notification wrapper. Icon 2 = announcement,
         // icon 1 = warning. Empty icon override uses the stock shared empty string.
-        reinterpret_cast<Submit>(nativeHudEngine + 0x6232e0)(manager, &text, official ? 2u : 1u,
-                                                             nativeHudEngine + 0x27969e8, 2, 0xffff);
+        reinterpret_cast<Submit>(nativeHudEngine + heavymp_rva(0x6232e0))(manager, &text, official ? 2u : 1u,
+                                                             nativeHudEngine + heavymp_rva(0x27969e8), 2, 0xffff);
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         nativeNoticeReady = false;
@@ -87,9 +87,9 @@ bool installNativeHud(Ptr engine) {
                                        0x79, 0x38, 0x00, 0x48, 0x8b, 0xf9};
     const unsigned char submitBytes[] = {0x4c, 0x8b, 0xdc, 0x48, 0x83, 0xec, 0x68, 0x49,
                                          0x8d, 0x43, 0x38, 0x41, 0xc6, 0x43, 0x38, 0x00};
-    auto tick = reinterpret_cast<void*>(engine + 0x622ed0);
+    auto tick = reinterpret_cast<void*>(engine + heavymp_rva(0x622ed0));
     if (memcmp(tick, tickBytes, sizeof(tickBytes)) ||
-        memcmp(reinterpret_cast<void*>(engine + 0x6232e0), submitBytes, sizeof(submitBytes)))
+        memcmp(reinterpret_cast<void*>(engine + heavymp_rva(0x6232e0)), submitBytes, sizeof(submitBytes)))
         return false;
     // The engine calls this hook until process exit, including SDK restarts.
     HMODULE retained = nullptr;

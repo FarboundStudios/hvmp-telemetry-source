@@ -1,3 +1,4 @@
+#include "heavymp_game.h"
 // Read-only official SDK job data. No game-memory writes or save manipulation.
 struct DispatchJobTelemetry {
     bool active = false;
@@ -98,8 +99,8 @@ void dispatchTransmitPacket(bool finished) {
                   jsonLocale, job.mass, job.income, job.distanceKm, static_cast<double>(job.cargoDamage),
                   finished ? dispatchRevenue : 0, finished ? dispatchXp : 0, finished ? dispatchDistance : 0);
     const std::string packet =
-        std::string("{\"protocol\":1,\"type\":\"dispatch_job\",\"gameId\":\"eut2\",\"job\":{\"supported\":"
-                    "true,\"active\":") +
+        std::string("{\"protocol\":1,\"type\":\"dispatch_job\",\"gameId\":\"") + heavymp_game_id() +
+        "\",\"job\":{\"supported\":true,\"active\":" +
         (finished     ? "false"
          : job.active ? "true"
                       : "false") +

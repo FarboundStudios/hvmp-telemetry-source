@@ -19,6 +19,7 @@
 #include "common/scssdk_telemetry_trailer_common_channels.h"
 #include "common/scssdk_telemetry_common_configs.h"
 #include "common/scssdk_telemetry_job_common_channels.h"
+#include "heavymp_game.h"
 #include "heavymp_vehicles.h"
 #include "heavymp_native.h"
 #include "heavymp_content.h"
@@ -229,11 +230,11 @@ void transmit(bool force = false) {
     // SDK orientation values are turns, not degrees. Preserve them on the wire.
     const int length =
         _snprintf_s_l(buffer, sizeof(buffer), _TRUNCATE,
-                      "{\"protocol\":1,\"type\":\"telemetry\",\"gameId\":\"eut2\",\"state\":{"
+                      "{\"protocol\":1,\"type\":\"telemetry\",\"gameId\":\"%s\",\"state\":{"
                       "\"x\":%.6f,\"y\":%.6f,\"z\":%.6f,\"heading\":%.8f,\"pitch\":%.8f,\"roll\":%.8f,"
                       "\"speed\":%.6f,\"paused\":%s,\"truck\":%s,\"trailer\":%s%s},\"render\":{\"hooked\":%s,"
                       "\"camera\":%s,\"drawn\":%u,\"mode\":\"%s\"}}",
-                      jsonLocale, p.x, p.y, p.z, static_cast<double>(r.heading), static_cast<double>(r.pitch),
+                      jsonLocale, heavymp_game_id(), p.x, p.y, p.z, static_cast<double>(r.heading), static_cast<double>(r.pitch),
                       static_cast<double>(r.roll), static_cast<double>(speed), paused ? "true" : "false",
                       truck.c_str(), trailer.c_str(), chain.c_str(), render.hooked ? "true" : "false",
                       render.camera ? "true" : "false", render.drawn, render.mode);
@@ -249,8 +250,8 @@ void transmit(bool force = false) {
         std::string excluded;
         if (heavymp_native_dispatch_unavailable(&excluded)) {
             const std::string packet =
-                "{\"protocol\":1,\"gameId\":\"eut2\",\"type\":\"dispatch_companies\",\"unavailable\":" +
-                excluded + "}";
+                std::string("{\"protocol\":1,\"gameId\":\"") + heavymp_game_id() +
+                "\",\"type\":\"dispatch_companies\",\"unavailable\":" + excluded + "}";
             sendto(output, packet.c_str(), static_cast<int>(packet.size()), 0,
                    reinterpret_cast<sockaddr*>(&destination), sizeof(destination));
         }
@@ -271,9 +272,9 @@ void transmit(bool force = false) {
     const char* repairReason = "";
     if (heavymp_native_repair_result(repairId, &repairOkay, &repairReason)) {
         const int resultLength = sprintf_s(buffer,
-                                           "{\"protocol\":1,\"gameId\":\"eut2\",\"type\":\"command_result\","
+                                           "{\"protocol\":1,\"gameId\":\"%s\",\"type\":\"command_result\","
                                            "\"id\":\"%s\",\"ok\":%s,\"reason\":\"%s\"}",
-                                           repairId, repairOkay ? "true" : "false", repairReason);
+                                           heavymp_game_id(), repairId, repairOkay ? "true" : "false", repairReason);
         if (resultLength > 0)
             sendto(output, buffer, resultLength, 0, reinterpret_cast<sockaddr*>(&destination),
                    sizeof(destination));
@@ -285,7 +286,8 @@ void transmit(bool force = false) {
     if (heavymp_native_dispatch_result(dispatchId, &dispatchOkay, &dispatchReason, &dispatchMarket,
                                        &dispatchUnits)) {
         const std::string reply =
-            std::string("{\"protocol\":1,\"gameId\":\"eut2\",\"type\":\"dispatch_result\",\"id\":") +
+            std::string("{\"protocol\":1,\"gameId\":\"") + heavymp_game_id() +
+            "\",\"type\":\"dispatch_result\",\"id\":" +
             jsonQuote(dispatchId) + ",\"ok\":" + (dispatchOkay ? "true" : "false") +
             ",\"reason\":" + jsonQuote(dispatchReason) + ",\"market\":" + jsonQuote(dispatchMarket) +
             ",\"unitsCount\":" + std::to_string(dispatchUnits) + "}";
@@ -301,8 +303,8 @@ void transmit(bool force = false) {
                 const auto json = heavympAppearanceJson(trailerAppearance);
                 if (!json.empty()) {
                     const auto message =
-                        std::string("{\"protocol\":1,\"type\":\"trailer_configuration\",\"gameId\":\"eut2\","
-                                    "\"segment\":") +
+                        std::string("{\"protocol\":1,\"type\":\"trailer_configuration\",\"gameId\":\"") +
+                        heavymp_game_id() + "\",\"segment\":" +
                         std::to_string(segment) + ",\"segmentCount\":" + std::to_string(segmentCount) +
                         ",\"generation\":" + std::to_string(lastAppearance) + ",\"appearance\":" + json + "}";
                     sendto(output, message.c_str(), static_cast<int>(message.size()), 0,
@@ -314,8 +316,8 @@ void transmit(bool force = false) {
             const auto json = heavympAppearanceJson(appearance);
             if (!json.empty()) {
                 const auto message =
-                    std::string(
-                        "{\"protocol\":1,\"type\":\"configuration\",\"gameId\":\"eut2\",\"appearance\":") +
+                    std::string("{\"protocol\":1,\"type\":\"configuration\",\"gameId\":\"") +
+                    heavymp_game_id() + "\",\"appearance\":" +
                     json + "}";
                 sendto(output, message.c_str(), static_cast<int>(message.size()), 0,
                        reinterpret_cast<sockaddr*>(&destination), sizeof(destination));
@@ -475,7 +477,7 @@ SCSAPI_RESULT scs_telemetry_init(scs_u32_t version, const scs_telemetry_init_par
     if (!params)
         return SCS_RESULT_invalid_parameter;
     const auto* api = static_cast<const scs_telemetry_init_params_v100_t*>(params);
-    if (!api->common.game_id || std::strcmp(api->common.game_id, "eut2") != 0)
+    if (!heavymp_game_select(api->common.game_id))
         return SCS_RESULT_unsupported;
     if (!api->register_for_event || !api->register_for_channel)
         return SCS_RESULT_invalid_parameter;

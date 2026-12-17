@@ -54,17 +54,17 @@ bool trafficColliderReady = false, trafficColliderFault = false;
 unsigned trafficColliderCount = 0;
 
 bool trafficColliderSignatures() {
-    constexpr std::pair<std::size_t, std::uint64_t> entries[] = {
-        {0x1304da0, 0x83485708245c8948ULL}, {0x12fae10, 0x6c894808245c8948ULL},
-        {0x1689cb0, 0x83485720246c8948ULL}, {0x1689de0, 0x834840ec83485740ULL},
-        {0x13d1290, 0xa1688d4855c48b48ULL}, {0x6653f0, 0x5708588948c48b48ULL},
-        {0x1305040, 0x8d48564154415540ULL}, {0x1305e10, 0x83485620246c8948ULL}};
+    const std::pair<std::size_t, std::uint64_t> entries[] = {
+        {heavymp_rva(0x1304da0), 0x83485708245c8948ULL}, {heavymp_rva(0x12fae10), 0x6c894808245c8948ULL},
+        {heavymp_rva(0x1689cb0), 0x83485720246c8948ULL}, {heavymp_rva(0x1689de0), 0x834840ec83485740ULL},
+        {heavymp_rva(0x13d1290), 0xa1688d4855c48b48ULL}, {heavymp_rva(0x6653f0), 0x5708588948c48b48ULL},
+        {heavymp_rva(0x1305040), 0x8d48564154415540ULL}, {heavymp_rva(0x1305e10), 0x83485620246c8948ULL}};
     for (const auto& entry : entries)
         if (!readable(engine + entry.first, 8) || field<std::uint64_t>(engine, entry.first) != entry.second)
             return false;
-    return field<Ptr>(engine, 0x241b628) == engine + 0x1304e50 &&
-           field<Ptr>(engine, 0x241b628 + 0x48) == engine + 0x1305040 &&
-           field<Ptr>(engine, 0x241b628 + 0x50) == engine + 0x1305e10;
+    return field<Ptr>(engine, heavymp_rva(0x241b628)) == engine + heavymp_rva(0x1304e50) &&
+           field<Ptr>(engine, heavymp_rva(0x241b628) + 0x48) == engine + heavymp_rva(0x1305040) &&
+           field<Ptr>(engine, heavymp_rva(0x241b628) + 0x50) == engine + heavymp_rva(0x1305e10);
 }
 // Engine placement pipeline of the native actor, starting from the rendered
 // root model: undo the model offset, add the shape offset, then the definition's.
@@ -76,9 +76,9 @@ bool trafficColliderPose(const TrafficCollider& c, Ptr physics, Ptr definition, 
     if (!readable(root, 0x50))
         return false;
     *pose = field<Placement>(root, 0x30);
-    call<void>(0x13d1290, pose, reinterpret_cast<float*>(physics + 0x1a0));
-    call<void>(0x13d1290, pose, reinterpret_cast<float*>(c.object + 0x64));
-    call<void>(0x6653f0, definition, pose);
+    call<void>(heavymp_rva(0x13d1290), pose, reinterpret_cast<float*>(physics + 0x1a0));
+    call<void>(heavymp_rva(0x13d1290), pose, reinterpret_cast<float*>(c.object + 0x64));
+    call<void>(heavymp_rva(0x6653f0), definition, pose);
     return true;
 }
 bool trafficColliderNearLocal(const Placement& pose, Ptr world) {
@@ -86,7 +86,7 @@ bool trafficColliderNearLocal(const Placement& pose, Ptr world) {
     if (!readable(actor, 0x20))
         return true;
     const Ptr local = field<Ptr>(actor, 0x18);
-    if (!readable(local, 0x2a4) || field<Ptr>(local, 0) != engine + 0x2334908)
+    if (!readable(local, 0x2a4) || field<Ptr>(local, 0) != engine + heavymp_rva(0x2334908))
         return true;
     const auto touches = [&](Ptr physics) {
         Placement own{};
@@ -112,7 +112,7 @@ void trafficColliderSceneRemove(TrafficCollider& c) {
     c.inScene = false;
     if (trafficColliderCount)
         --trafficColliderCount;
-    call<void>(0x1689de0, field<Ptr>(c.object, 0x20));
+    call<void>(heavymp_rva(0x1689de0), field<Ptr>(c.object, 0x20));
 }
 void trafficColliderDestroy(TrafficCollider& c) {
     __try {
@@ -133,11 +133,11 @@ bool trafficColliderCreate(TrafficCollider& c, Ptr physics, Ptr definition) {
     c.owner = new (std::nothrow) TrafficColliderOwner{trafficOwnerTable, physics, definition, {}};
     if (!c.owner)
         return false;
-    const Ptr allocation = call<Ptr>(0x1d55408, size_t{0x1a0});
+    const Ptr allocation = call<Ptr>(heavymp_rva(0x1d55408), size_t{0x1a0});
     if (!allocation)
         return false;
-    c.object = call<Ptr>(0x1304da0, allocation, c.owner);
-    if (!readable(c.object, 0x1a0) || field<Ptr>(c.object, 0) != engine + 0x241b628) {
+    c.object = call<Ptr>(heavymp_rva(0x1304da0), allocation, c.owner);
+    if (!readable(c.object, 0x1a0) || field<Ptr>(c.object, 0) != engine + heavymp_rva(0x241b628)) {
         c.object = 0;
         return false;
     }
@@ -176,7 +176,7 @@ void trafficColliderStep(TrafficCollider& c, Ptr physics, Ptr definition, Ptr wo
         return;
     method<void>(body, 0x110, &pose);
     if (!c.inScene) {
-        call<void>(0x1689cb0, body, scene);
+        call<void>(heavymp_rva(0x1689cb0), body, scene);
         c.inScene = true;
         if (++trafficColliderCount == 1)
             log("[HeavyMP traffic] First AI collision body added; in-game confirmation required.");

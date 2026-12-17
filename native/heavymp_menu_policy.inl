@@ -113,15 +113,15 @@ bool installMenuPolicy() {
     // Native settings hooks withdrawn after the 2026-10-18 control-type crash.
     // Keep the stock engine handlers untouched until the settings ABI is validated.
     const Hook hooks[] = {
-        {0x513230, reinterpret_cast<void*>(&guardedMenuOpen), reinterpret_cast<void**>(&originalMenuOpen),
+        {heavymp_rva(0x513230), reinterpret_cast<void*>(&guardedMenuOpen), reinterpret_cast<void**>(&originalMenuOpen),
          openBytes, sizeof(openBytes)},
-        {0x380840, reinterpret_cast<void*>(&heavyMpVisibilityGuard),
+        {heavymp_rva(0x380840), reinterpret_cast<void*>(&heavyMpVisibilityGuard),
          reinterpret_cast<void**>(&originalMenuVisibility), visibilityBytes, sizeof(visibilityBytes)},
-        {0x3807a0, reinterpret_cast<void*>(&heavyMpEnabledGuard),
+        {heavymp_rva(0x3807a0), reinterpret_cast<void*>(&heavyMpEnabledGuard),
          reinterpret_cast<void**>(&originalMenuEnabled), visibilityBytes, sizeof(visibilityBytes)},
-        {0x1084550, reinterpret_cast<void*>(&heavyMpDealerOffers),
+        {heavymp_rva(0x1084550), reinterpret_cast<void*>(&heavyMpDealerOffers),
          reinterpret_cast<void**>(&originalDealerOffers), dealerBytes, sizeof(dealerBytes)},
-        {0x1560d30, reinterpret_cast<void*>(&heavyMpDealerOwner),
+        {heavymp_rva(0x1560d30), reinterpret_cast<void*>(&heavyMpDealerOwner),
          reinterpret_cast<void**>(&originalDealerOwner), ownerBytes, sizeof(ownerBytes)}};
     // Full file hash plus in-memory entry guards: never overwrite another hook.
     for (const auto& h : hooks)
@@ -129,12 +129,12 @@ bool installMenuPolicy() {
             return false;
     const unsigned char textBytes[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74,
                                        0x24, 0x10, 0x57, 0x48, 0x83, 0xec, 0x20};
-    if (memcmp(reinterpret_cast<void*>(menuEngine + 0x3acc30), textBytes, sizeof(textBytes)))
+    if (memcmp(reinterpret_cast<void*>(menuEngine + heavymp_rva(0x3acc30)), textBytes, sizeof(textBytes)))
         return false;
     const auto status = MH_Initialize();
     if (status != MH_OK && status != MH_ERROR_ALREADY_INITIALIZED)
         return false;
-    menuFind = reinterpret_cast<MenuFind>(menuEngine + 0x38f210);
+    menuFind = reinterpret_cast<MenuFind>(menuEngine + heavymp_rva(0x38f210));
     // Set before any detour can run; see heavymp_register_guard.asm.
     heavyMpVisibilityTarget = reinterpret_cast<void*>(&guardedMenuVisibility);
     heavyMpEnabledTarget = reinterpret_cast<void*>(&guardedMenuEnabled);
@@ -195,7 +195,7 @@ DWORD WINAPI earlyMenuThread(void*) {
         if (waitForLaunchClaim(root, request, 10000) != LaunchRequest::ready)
             return 0; // Solo: no hooks.
         const bool okay =
-            arguments() && supported() && hex(request.data() + 80) == buildHash && installMenuPolicy();
+            arguments() && supported() && hex(request.data() + 80) == heavymp_build_hash() && installMenuPolicy();
         menuPolicyState = okay ? 1u : 2u;
         earlyMenuReceipt(root, request, okay ? 0 : 112);
     } catch (...) {

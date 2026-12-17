@@ -5,6 +5,8 @@
 #include <windows.h>
 
 #include <cstdint>
+
+#include "heavymp_rva.h"
 #include <cstdlib>
 #include <cstring>
 
@@ -102,8 +104,8 @@ class HeavyMpDevTools {
             const auto* headers = reinterpret_cast<IMAGE_NT_HEADERS*>(module + dos->e_lfanew);
             image(module, headers->OptionalHeader.SizeOfImage);
         }
-        console = cvar(consoleCvar, "g_console", plainSet);
-        developer = cvar(developerCvar, "g_developer", atomicSet);
+        console = cvar(heavymp_rva(consoleCvar), "g_console", heavymp_rva(plainSet));
+        developer = cvar(heavymp_rva(developerCvar), "g_developer", heavymp_rva(atomicSet));
         return console && developer;
     }
     // A cvar may be overridden by a chain of others (+0x120); the last one is

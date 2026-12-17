@@ -38,8 +38,8 @@ bool nativeShadow(Truck& t, Ptr context) {
     const unsigned variant = shadowVariant(model);
     if (variant == ~0u)
         return false;
-    call<void>(0x1617ef0, model);
-    call<void>(0x1617f30, model, context, variant);
+    call<void>(heavymp_rva(0x1617ef0), model);
+    call<void>(heavymp_rva(0x1617f30), model, context, variant);
     if (!t.shadowCalls)
         log(t.trailer ? "[HeavyMP shadow] Native trailer shadow-only variant submitted; visual verification "
                         "required."

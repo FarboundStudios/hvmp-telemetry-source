@@ -43,7 +43,7 @@ void localCarEngineFrame(const scs_value_dplacement_t& sdk, float rpm, float thr
         freeLocalCarAudio();
         return;
     }
-    const Ptr world = field<Ptr>(engine, 0x3717168);
+    const Ptr world = field<Ptr>(engine, heavymp_rva(0x3717168));
     if (!readable(world, 0x31b8))
         return;
     const Ptr actor = field<Ptr>(world, 0x31b0);
@@ -72,7 +72,7 @@ void localCarEngineFrame(const scs_value_dplacement_t& sdk, float rpm, float thr
     if (!localCarEngineEvent && running) {
         // Match the player's engine category (2), not external ambient vehicles (5).
         const char* path = localCarReference.c_str();
-        call<unsigned char>(0x6ae630, &localCarEngineEvent, &path, unsigned{2}, unsigned{0x10});
+        call<unsigned char>(heavymp_rva(0x6ae630), &localCarEngineEvent, &path, unsigned{2}, unsigned{0x10});
         localCarCreated = GetTickCount64();
     }
     if (!localCarEngineEvent)
@@ -87,11 +87,11 @@ void localCarEngineFrame(const scs_value_dplacement_t& sdk, float rpm, float thr
     const std::uint64_t tokens[] = {carRevsToken, 0xbfaa8, 0x1ca569d};
     const float values[] = {carRevs(rpm), std::clamp(throttle, 0.0f, 1.0f), std::abs(speed) * 3.6f};
     for (unsigned j = 0; j < 3; ++j) {
-        const Ptr p = call<Ptr>(0x6aa020, localCarEngineEvent, &tokens[j]);
+        const Ptr p = call<Ptr>(heavymp_rva(0x6aa020), localCarEngineEvent, &tokens[j]);
         if (p)
-            call<void>(0x6aa090, localCarEngineEvent, p, values[j]);
+            call<void>(heavymp_rva(0x6aa090), localCarEngineEvent, p, values[j]);
     }
-    call<void>(0xae2d20, localCarEngineEvent, static_cast<char>(running), &pose, velocity.data());
+    call<void>(heavymp_rva(0xae2d20), localCarEngineEvent, static_cast<char>(running), &pose, velocity.data());
     if (!sedanFmod.load())
         return;
     const auto instance = sedanFmodInstance(localCarEngineEvent);
@@ -125,7 +125,7 @@ void localCarEngineFrame(const scs_value_dplacement_t& sdk, float rpm, float thr
     if (readable(audio, 0x60))
         for (unsigned offset : {8u, 0x38u, 0x58u}) {
             const Ptr event = field<Ptr>(audio, offset);
-            if (!readable(event, 16) || field<Ptr>(event, 0) != engine + 0x22e3458)
+            if (!readable(event, 16) || field<Ptr>(event, 0) != engine + heavymp_rva(0x22e3458))
                 continue;
             const Ptr backend = field<Ptr>(event, 8);
             if (!readable(backend, 0x50))

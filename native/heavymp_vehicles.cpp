@@ -474,7 +474,7 @@ bool heavymp_vehicles_start(const scs_telemetry_init_params_v100_t* api) {
     wchar_t executable[MAX_PATH];
     GetModuleFileNameW(nullptr, executable, MAX_PATH);
     const auto* name = wcsrchr(executable, L'\\');
-    if (!name || _wcsicmp(name + 1, L"eurotrucks2.exe") != 0)
+    if (!name || (_wcsicmp(name + 1, L"eurotrucks2.exe") != 0 && _wcsicmp(name + 1, L"amtrucks.exe") != 0))
         return false;
     wchar_t skip[8];
     if (GetEnvironmentVariableW(L"HEAVYMP_NO_RENDER", skip, 8))

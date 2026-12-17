@@ -80,7 +80,7 @@ bool mountNativeRecovery(Ptr engine) {
     contentLocks.push_back(file); // Hold the immutable embedded package until exit.
     // Verify the complete recovery VEHICLE, not an accessory unit, at every
     // location the engine can derive from a surviving saved wheel accessory.
-    const bool recovery = verifyNativeRecoveryWith(reinterpret_cast<OpenVirtual>(engine + 0x114a30));
+    const bool recovery = verifyNativeRecoveryWith(reinterpret_cast<OpenVirtual>(engine + heavymp_rva(0x114a30)));
     if (logger)
         logger(recovery ? SCS_LOG_TYPE_message : SCS_LOG_TYPE_error,
                recovery ? "[HeavyMP recovery] Stock Scania truck and standard SCS curtainsider fallback "

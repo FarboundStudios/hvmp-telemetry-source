@@ -9,8 +9,8 @@ using DealerOwner = Ptr (*)(Ptr, Ptr);
 DealerOwner originalDealerOwner = nullptr;
 thread_local bool heavyMpDealerLoading = false;
 thread_local unsigned heavyMpDealerAccepted = 0;
-constexpr Ptr dealerOwnerReturnRva = 0x1084886;
-constexpr Ptr dealerBrandsRva = 0x2e42958;
+constexpr HeavyMpLazyRva dealerOwnerReturnRva{0x1084886};
+constexpr HeavyMpLazyRva dealerBrandsRva{0x2e42958};
 Ptr dealerOwnerResult(Ptr result, Ptr caller) {
     // The exact loader call tests only for nonzero, then discards the result.
     // Other callers (and all calls outside our scoped brand load) are unchanged.
@@ -64,14 +64,14 @@ void refreshHeavyMpDealerLabel() {
         const char* name = "truck.mod_dealer";
         const char* reference = "truck.dealer_map";
         using Find = Ptr (*)(const char**);
-        auto find = reinterpret_cast<Find>(menuEngine + 0x51e330);
+        auto find = reinterpret_cast<Find>(menuEngine + heavymp_rva(0x51e330));
         const Ptr target = find(&name), source = find(&reference);
         if (!target || !source || *reinterpret_cast<Ptr*>(target) != *reinterpret_cast<Ptr*>(source))
             return;
         // Find() returns the descriptor interface 0x20 bytes into the reflected
         // object: actual title/icon/label strings here are +0x30/+0x50/+0x70.
         using Assign = Ptr (*)(Ptr, const char**);
-        auto assign = reinterpret_cast<Assign>(menuEngine + 0xf6360);
+        auto assign = reinterpret_cast<Assign>(menuEngine + heavymp_rva(0xf6360));
         const char* title = "@@tdsel_t@@";
         const char* label = "@@tdsel_link@@";
         const char* icon = "dealers";

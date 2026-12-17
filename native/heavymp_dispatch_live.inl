@@ -43,9 +43,9 @@ struct LiveFreightString {
 };
 static_assert(sizeof(LiveFreightString) == 32);
 Ptr liveFreightUnit(const char* name) {
-    LiveFreightString view{engine + 0x22238b0, name, static_cast<unsigned>(strlen(name)),
+    LiveFreightString view{engine + heavymp_rva(0x22238b0), name, static_cast<unsigned>(strlen(name)),
                            static_cast<unsigned>(strlen(name) + 1)};
-    return call<Ptr>(0x12dae0, &view.text);
+    return call<Ptr>(heavymp_rva(0x12dae0), &view.text);
 }
 bool liveFreightTargetMatches(Ptr offer, const char* target) {
     // job_offer_data uses an inline-capacity string (2235b98), not exclusively
@@ -54,7 +54,7 @@ bool liveFreightTargetMatches(Ptr offer, const char* target) {
     if (!readable(value, 24))
         return false;
     const auto vtable = field<Ptr>(value, 0);
-    if (vtable != engine + 0x2287488 && vtable != engine + 0x22238b0)
+    if (vtable != engine + heavymp_rva(0x2287488) && vtable != engine + heavymp_rva(0x22238b0))
         return false;
     const auto size = field<unsigned>(value, 16);
     const auto expected = strlen(target);
@@ -66,7 +66,7 @@ bool liveCompanyReady(Ptr company) {
     if (!readable(company, 0x108))
         return false;
     const Ptr runtime = field<Ptr>(company, 0x10);
-    return readable(runtime, 0x108) && field<Ptr>(runtime, 0) == engine + 0x22eb4e8;
+    return readable(runtime, 0x108) && field<Ptr>(runtime, 0) == engine + heavymp_rva(0x22eb4e8);
 }
 std::string liveCompanyToken(std::uint64_t value) {
     std::string out;
@@ -85,7 +85,7 @@ bool liveCompanyName(Ptr unit, std::string& out) {
                    poolIndex = (handle >> 20) & 0x7ff;
     if (!handle || (handle & 0x80000000) || poolIndex >= 2040)
         return false;
-    const Ptr pool = field<Ptr>(engine, 0x30ae520 + poolIndex * 8);
+    const Ptr pool = field<Ptr>(engine, heavymp_rva(0x30ae520) + poolIndex * 8);
     if (!readable(pool, 0x90) || field<unsigned char>(pool, 0x88) != 4 || index >= field<size_t>(pool, 0x50))
         return false;
     const Ptr names = field<Ptr>(pool, 0), units = field<Ptr>(pool, 0x48);
@@ -102,8 +102,8 @@ bool liveCompanyName(Ptr unit, std::string& out) {
 bool buildLiveCompanyExclusions(std::string* out) {
     if (!enabled || faulted)
         return false;
-    const Ptr economy = field<Ptr>(engine, 0x30acaa0);
-    if (!readable(economy, 0x38) || field<Ptr>(economy, 0) != engine + 0x229f558)
+    const Ptr economy = field<Ptr>(engine, heavymp_rva(0x30acaa0));
+    if (!readable(economy, 0x38) || field<Ptr>(economy, 0) != engine + heavymp_rva(0x229f558))
         return false;
     const auto count = field<size_t>(economy, 0x30);
     const Ptr list = field<Ptr>(economy, 0x28);
@@ -113,7 +113,7 @@ bool buildLiveCompanyExclusions(std::string* out) {
     unsigned found = 0;
     for (size_t i = 0; i < count && found < 512; ++i) {
         const Ptr company = field<Ptr>(list, i * 8);
-        if (!readable(company, 0x108) || field<Ptr>(company, 0) != engine + 0x23023b8 ||
+        if (!readable(company, 0x108) || field<Ptr>(company, 0) != engine + heavymp_rva(0x23023b8) ||
             liveCompanyReady(company))
             continue;
         std::string name;
@@ -131,13 +131,13 @@ bool acceptLiveDelivery(Ptr economy, Ptr source, Ptr offer, bool owned) {
     if (!liveCompanyReady(source))
         return false;
     dispatchLiveFailure = 2;
-    if (field<std::uint64_t>(engine, 0x789590) != 0x482048894cc48b48ULL ||
-        field<std::uint64_t>(engine, 0x789e90) != 0x5541544155c48b48ULL)
+    if (field<std::uint64_t>(engine, heavymp_rva(0x789590)) != 0x482048894cc48b48ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x789e90)) != 0x5541544155c48b48ULL)
         return false;
     dispatchLiveFailure = 13;
     const char* stayHere = "";
-    const bool accepted = owned ? call<unsigned char>(0x789e90, economy, source, offer) != 0
-                                : call<unsigned char>(0x789590, economy, source, offer, &stayHere, 0u) != 0;
+    const bool accepted = owned ? call<unsigned char>(heavymp_rva(0x789e90), economy, source, offer) != 0
+                                : call<unsigned char>(heavymp_rva(0x789590), economy, source, offer, &stayHere, 0u) != 0;
     if (!accepted)
         return false;
     dispatchLiveFailure = 0;
@@ -185,12 +185,12 @@ bool createLiveFreight(const LiveFreightRequest& request) {
     if (!dispatchLiveEligibleAt || GetTickCount64() - dispatchLiveEligibleAt > 500)
         return false;
     dispatchLiveFailure = 2;
-    if (field<std::uint64_t>(engine, 0x4ab8e0) != 0x4c894c08245c8948ULL ||
-        field<std::uint64_t>(engine, 0x12dae0) != 0x90ec81485640ULL ||
-        field<std::uint64_t>(engine, 0x3bd500) != 0x8b4c20ec83485340ULL)
+    if (field<std::uint64_t>(engine, heavymp_rva(0x4ab8e0)) != 0x4c894c08245c8948ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x12dae0)) != 0x90ec81485640ULL ||
+        field<std::uint64_t>(engine, heavymp_rva(0x3bd500)) != 0x8b4c20ec83485340ULL)
         return false;
-    const Ptr economy = field<Ptr>(engine, 0x30acaa0);
-    if (!readable(economy, 0x1a0) || field<Ptr>(economy, 0) != engine + 0x229f558)
+    const Ptr economy = field<Ptr>(engine, heavymp_rva(0x30acaa0));
+    if (!readable(economy, 0x1a0) || field<Ptr>(economy, 0) != engine + heavymp_rva(0x229f558))
         return false;
     const Ptr player = field<Ptr>(economy, 0x18);
     if (!readable(player, 0xa8))
@@ -202,10 +202,10 @@ bool createLiveFreight(const LiveFreightRequest& request) {
     const Ptr cargo = liveFreightUnit(cargoName), source = liveFreightUnit(sourceName),
               target = liveFreightUnit(targetName), definition = liveFreightUnit(request.trailer);
     dispatchLiveFailure = 3;
-    if (!readable(cargo, 0xe8) || field<Ptr>(cargo, 0) != engine + 0x23513e0 || field<LONG>(cargo, 8) >= 0 ||
-        !readable(source, 0x120) || field<Ptr>(source, 0) != engine + 0x23023b8 ||
+    if (!readable(cargo, 0xe8) || field<Ptr>(cargo, 0) != engine + heavymp_rva(0x23513e0) || field<LONG>(cargo, 8) >= 0 ||
+        !readable(source, 0x120) || field<Ptr>(source, 0) != engine + heavymp_rva(0x23023b8) ||
         field<LONG>(source, 8) >= 0 || !readable(target, 0x120) ||
-        field<Ptr>(target, 0) != engine + 0x23023b8 || field<LONG>(target, 8) >= 0 || source == target)
+        field<Ptr>(target, 0) != engine + heavymp_rva(0x23023b8) || field<LONG>(target, 8) >= 0 || source == target)
         return false;
     // The 2026-10-25 crash dereferenced target->runtime + 0xf8 when runtime
     // was null. Registry and map-link presence alone do not make a company usable.
@@ -263,7 +263,7 @@ bool createLiveFreight(const LiveFreightRequest& request) {
         if (!count || count > 100 || !readable(offers, count * 8))
             return false;
         offer = field<Ptr>(offers, 0);
-        if (!readable(offer, 0xd8) || field<Ptr>(offer, 0) != engine + 0x2354310)
+        if (!readable(offer, 0xd8) || field<Ptr>(offer, 0) != engine + heavymp_rva(0x2354310))
             return false;
         dispatchLiveFailure = 5;
         const auto pairs = field<size_t>(cargo, 0xe0);
@@ -281,11 +281,11 @@ bool createLiveFreight(const LiveFreightRequest& request) {
     }
     // All parameters and unit classes are checked before the engine changes an
     // existing source offer. Engine APIs preserve string and unit reference counts.
-    LiveFreightString cargoArg{engine + 0x22238b0, request.cargo + 6,
+    LiveFreightString cargoArg{engine + heavymp_rva(0x22238b0), request.cargo + 6,
                                static_cast<unsigned>(strlen(request.cargo + 6)), 128},
-        sourceArg{engine + 0x22238b0, request.source, static_cast<unsigned>(strlen(request.source)), 128},
-        targetArg{engine + 0x22238b0, request.target, static_cast<unsigned>(strlen(request.target)), 128};
-    call<void>(0x4ab8e0, economy, &cargoArg, &sourceArg, &targetArg);
+        sourceArg{engine + heavymp_rva(0x22238b0), request.source, static_cast<unsigned>(strlen(request.source)), 128},
+        targetArg{engine + heavymp_rva(0x22238b0), request.target, static_cast<unsigned>(strlen(request.target)), 128};
+    call<void>(heavymp_rva(0x4ab8e0), economy, &cargoArg, &sourceArg, &targetArg);
     if (dispatchLiveOwned) {
         dispatchLiveFailure = 7;
         const auto count = field<size_t>(source, 0xb0);
@@ -294,7 +294,7 @@ bool createLiveFreight(const LiveFreightRequest& request) {
             return false;
         for (size_t i = 0; i < count; ++i) {
             const Ptr candidate = field<Ptr>(list, i * 8);
-            if (!readable(candidate, 0xe0) || field<Ptr>(candidate, 0) != engine + 0x2354380 ||
+            if (!readable(candidate, 0xe0) || field<Ptr>(candidate, 0) != engine + heavymp_rva(0x2354380) ||
                 field<Ptr>(candidate, 0x58) != cargo || !liveFreightTargetMatches(candidate, request.target))
                 continue;
             const auto amount = field<unsigned>(candidate, 0xcc);
@@ -309,8 +309,8 @@ bool createLiveFreight(const LiveFreightRequest& request) {
     if (field<Ptr>(offers, 0) != offer || field<Ptr>(offer, 0x58) != cargo ||
         !liveFreightTargetMatches(offer, request.target))
         return false;
-    call<void>(0x3bd500, offer + 0x88, pair);
-    call<void>(0x3bd500, offer + 0x90, pair + 8);
+    call<void>(heavymp_rva(0x3bd500), offer + 0x88, pair);
+    call<void>(heavymp_rva(0x3bd500), offer + 0x90, pair + 8);
     field<unsigned short>(offer, 0x50) = static_cast<unsigned short>(request.distance);
     field<unsigned>(offer, 0xcc) = request.units;
     field<float>(offer, 0xd0) = 1.f;

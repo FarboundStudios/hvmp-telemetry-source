@@ -29,8 +29,7 @@ extern "C" int heavyMpProbeRegisters(void* guard, std::uintptr_t control);
 
 namespace {
 using Ptr = std::uintptr_t;
-#include "heavymp_game_build.h"
-constexpr auto& buildHash = HeavyMpGameBuild::sha256;
+#include "heavymp_rva.h"
 constexpr unsigned headerSize = 128, recordSize = 40, maxPackages = 256;
 // The engine can read these devices past SDK shutdown. Their lifetime is the
 // process lifetime, as with base archives. Never destroy a still-mounted device.
@@ -113,7 +112,7 @@ bool supported() {
     if (f == INVALID_HANDLE_VALUE)
         return false;
     std::array<unsigned char, 32> h{};
-    const bool ok = digest(f, h) && hex(h.data()) == buildHash;
+    const bool ok = digest(f, h) && heavymp_build_select(hex(h.data()).c_str());
     CloseHandle(f);
     return ok;
 }
@@ -286,10 +285,12 @@ bool codeMatches(Ptr e) {
     const unsigned char d[] = {0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74,
                                0x24, 0x10, 0x48, 0x89, 0x7c, 0x24, 0x18, 0x41};
     __try {
-        return !memcmp(reinterpret_cast<void*>(e + 0x111820), a, 16) &&
-               !memcmp(reinterpret_cast<void*>(e + 0x156db0), b, 16) &&
-               !memcmp(reinterpret_cast<void*>(e + 0x15d1b0), c, 16) &&
-               !memcmp(reinterpret_cast<void*>(e + 0x114a30), d, 16);
+        return !memcmp(reinterpret_cast<void*>(e + heavymp_rva(0x111820)), a, 16) &&
+               // b embeds a rip-relative displacement (bytes 10..13) that differs per game build: skip it.
+               !memcmp(reinterpret_cast<void*>(e + heavymp_rva(0x156db0)), b, 10) &&
+               !memcmp(reinterpret_cast<void*>(e + heavymp_rva(0x156db0) + 14), b + 14, 2) &&
+               !memcmp(reinterpret_cast<void*>(e + heavymp_rva(0x15d1b0)), c, 16) &&
+               !memcmp(reinterpret_cast<void*>(e + heavymp_rva(0x114a30)), d, 16);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }
@@ -297,7 +298,7 @@ bool codeMatches(Ptr e) {
 bool openArchive(Ptr e, const char* path, Ptr* device) {
     __try {
         // Type 3 detects HashFS and falls back to ZIP. Path views are const char**.
-        reinterpret_cast<Ptr* (*)(Ptr*, unsigned, const char**, unsigned char, int, unsigned)>(e + 0x111820)(
+        reinterpret_cast<Ptr* (*)(Ptr*, unsigned, const char**, unsigned char, int, unsigned)>(e + heavymp_rva(0x111820))(
             device, 3, &path, 1, 0, 0xffffffffu);
         return *device && *reinterpret_cast<unsigned char*>(*device + 0x51) != 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
@@ -312,11 +313,11 @@ bool mountArchive(Ptr e, Ptr device, int priority) {
     __try {
         // Additional ZIP packages use the mod overlay, rather than the SCS pool
         // indexed for base/DLC archive access. No profile mod-manager entry is made.
-        const auto pool = reinterpret_cast<Ptr (*)(unsigned)>(e + 0x156db0)(2);
+        const auto pool = reinterpret_cast<Ptr (*)(unsigned)>(e + heavymp_rva(0x156db0))(2);
         if (!pool)
             return false;
         return reinterpret_cast<unsigned char (*)(Ptr, Ptr, const char**, int, unsigned char, unsigned char)>(
-                   e + 0x15d1b0)(pool, device, &root, priority, 0, 0) != 0;
+                   e + heavymp_rva(0x15d1b0))(pool, device, &root, priority, 0, 0) != 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }
@@ -394,7 +395,7 @@ bool readVirtualWith(OpenVirtual open, const char* path, unsigned char* bytes, s
 }
 bool readVirtual(Ptr e, const char* path, unsigned char* bytes, size_t expected, ULONGLONG* actual,
                  ReadDiagnostics* diagnostic) {
-    return readVirtualWith(reinterpret_cast<OpenVirtual>(e + 0x114a30), path, bytes, expected, actual,
+    return readVirtualWith(reinterpret_cast<OpenVirtual>(e + heavymp_rva(0x114a30)), path, bytes, expected, actual,
                            diagnostic);
 }
 bool bytesDigest(std::vector<unsigned char>& bytes, std::array<unsigned char, 32>& hash) {
@@ -512,7 +513,7 @@ bool mountCareerStarter(Ptr engine) {
 }
 
 unsigned load(const std::vector<unsigned char>& b) {
-    if (!supported() || hex(b.data() + 80) != buildHash)
+    if (!supported() || hex(b.data() + 80) != heavymp_build_hash())
         return 101;
     if (!arguments())
         return 102;
