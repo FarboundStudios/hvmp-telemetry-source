@@ -16,6 +16,7 @@
 #include <vector>
 #include <intrin.h>
 #include "heavymp_native.h"
+#include "heavymp_game.h"
 #include "heavymp_collision_policy.h"
 #include "heavymp_performance.h"
 #include "heavymp_work_budget.h"
@@ -236,8 +237,9 @@ struct Accessory {
     unsigned kind;
     const char* path;
 };
-// Paths refer to stock ETS2 assets. No meshes or textures are distributed by HeavyMP.
-constexpr Accessory stock[] = {{1, "/def/vehicle/truck/daf.xf_euro6/data.sii"},
+// Fallback tractor, one per game: the paths refer to stock assets of the running game (the engine faults on a
+// definition it does not have). No meshes or textures are distributed by HeavyMP.
+constexpr Accessory stockEts2[] = {{1, "/def/vehicle/truck/daf.xf_euro6/data.sii"},
                                {1, "/def/vehicle/truck/daf.xf_euro6/chassis/4x2.sii"},
                                {1, "/def/vehicle/truck/daf.xf_euro6/cabin/space.sii"},
                                {1, "/def/vehicle/truck/daf.xf_euro6/interior/stan_l_fl.sii"},
@@ -253,11 +255,30 @@ constexpr Accessory stock[] = {{1, "/def/vehicle/truck/daf.xf_euro6/data.sii"},
                                {3, "/def/vehicle/r_disc/rear_disc_01_matt_gray.sii"},
                                {3, "/def/vehicle/r_hub/rear_hub_01.sii"},
                                {3, "/def/vehicle/r_nuts/rear_nuts_01_steel.sii"}};
+constexpr Accessory stockAts[] = {{1, "/def/vehicle/truck/peterbilt.579/data.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/chassis/long.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/cabin/standard.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/interior/standard.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/engine/isx15.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/transmission/10_speed.sii"},
+                                  {1, "/def/vehicle/truck/peterbilt.579/head_light/standard.sii"},
+                                  {4, "/def/vehicle/truck/peterbilt.579/paint_job/color2.sii"},
+                                  {3, "/def/vehicle/f_tire/1.sii"},
+                                  {3, "/def/vehicle/f_disc/front_disc_01.sii"},
+                                  {3, "/def/vehicle/f_hub/front_hub_01.sii"},
+                                  {3, "/def/vehicle/f_nuts/front_nuts_01_steel.sii"},
+                                  {3, "/def/vehicle/r_tire/1.sii"},
+                                  {3, "/def/vehicle/r_disc/rear_disc_01.sii"},
+                                  {3, "/def/vehicle/r_hub/rear_hub_01.sii"},
+                                  {3, "/def/vehicle/r_nuts/rear_nuts_01_steel.sii"}};
 Ptr definition() {
     const Ptr unit = factory(heavymp_rva(0x1e524f0));
     if (!unit)
         return 0;
-    for (const auto& item : stock) {
+    const Accessory* stock = std::strcmp(heavymp_game_id(), "ats") == 0 ? stockAts : stockEts2;
+    static_assert(std::size(stockAts) == std::size(stockEts2), "Both fallback tractors list the same slots.");
+    for (std::size_t slot = 0; slot < std::size(stockEts2); ++slot) {
+        const Accessory& item = stock[slot];
         const unsigned descriptor = item.kind == 1 ? heavymp_rva(0x1e55250) : item.kind == 3 ? heavymp_rva(0x1e56150) : heavymp_rva(0x1e55530);
         Ptr accessory = factory(descriptor);
         if (!accessory || !string(accessory + 0x10, item.path)) {
@@ -389,7 +410,7 @@ bool accessoryConfiguration(Ptr accessory, const HeavyMpAccessory& item) {
                 const Ptr s = elements + i * 32;
                 memset(reinterpret_cast<void*>(s), 0, 32);
                 field<Ptr>(s, 0) = engine + heavymp_rva(0x22238b0);
-                field<Ptr>(s, 8) = engine + heavymp_rva(0x1e2861e);
+                field<Ptr>(s, 8) = engine + heavymp_rva(0x1e2862e);
                 // Count includes only constructed strings, even on allocation failure.
                 field<size_t>(accessory, 0x78) = i + 1;
                 if (!string(s, item.hookups[i].c_str()))
@@ -1042,7 +1063,7 @@ void tick(const HeavyMpNativePeer* peers, unsigned count, bool active) {
                           t.appearanceFallback ? 1u : 0u);
                 log(message);
             } else
-                log("[HeavyMP native] Stock ETS2 tractor requested; awaiting engine model loading.");
+                log("[HeavyMP native] Stock fallback tractor requested; awaiting engine model loading.");
         }
         Truck& t = *found;
         updateVisualBudget(t, peer);
